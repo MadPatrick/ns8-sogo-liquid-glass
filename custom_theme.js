@@ -709,3 +709,75 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   function add(){ if(document.getElementById('pdb-categories')) return; var s=document.createElement('style'); s.id='pdb-categories'; s.textContent=css; document.head.appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
+
+/* pdb-fieldsall: overal dezelfde afgeronde glazen invulvelden (dialogen, contact bewerken, zijbalk, zoekbalk),
+   tijd-/datumkiezer, schuifjes, datumkalender, prullenbak-tegels, mapvinkjes hersteld */
+(function(){
+  var S=['html body md-dialog:not(:has(#mailEditor)):not(:has(.sg-mail-editor))','html body .view-detail md-card','html body md-sidenav'];
+  function q(x){ return S.map(function(s){return s+' '+x;}).join(','); }
+  var glass='border-radius:12px!important;border:1px solid rgba(235,240,250,.16)!important;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(22,26,34,.38)!important;box-sizing:border-box!important';
+  var box='height:40px!important;'+glass+';padding:0 12px!important';
+  var T='html body form.sg-toolbar-secondary md-input-container';
+  var B='html body .md-button:has(> md-icon[aria-label="remove_circle"])';
+  var P='html body .md-datepicker-calendar-pane';
+  var css=[
+    /* mapboom: uitklap-knop van mappen is geen vinkje */
+    'html body md-checkbox.sg-folder .md-container{width:18px!important;height:18px!important}',
+    'html body md-checkbox.sg-folder .md-icon, html body md-checkbox.sg-folder.md-checked .md-icon{background:none!important;border:0!important;box-shadow:none!important}',
+    'html body md-checkbox.sg-folder .md-icon::after{border-color:transparent!important}',
+    /* invulvelden */
+    q('md-input-container:not(.md-icon-left)')+'{margin-top:20px!important;margin-bottom:6px!important}',
+    q('md-input-container > label:not(.md-no-float)')+'{transform:translate3d(2px,-4px,0) scale(.85)!important;bottom:100%!important;top:auto!important;transform-origin:left top!important;color:rgba(235,240,250,.7)!important}',
+    q('md-input-container .md-input')+','+q('md-select .md-select-value')+'{'+box+';display:flex!important;align-items:center!important;color:#eef1f5!important;border-bottom-width:1px!important}',
+    q('md-input-container textarea.md-input')+'{height:auto!important;min-height:40px!important;padding:8px 12px!important;display:block!important}',
+    q('md-input-container.md-input-focused .md-input')+','+q('md-select:focus .md-select-value')+'{border-color:rgba(120,160,230,.7)!important;box-shadow:0 0 0 3px rgba(100,140,220,.18)!important}',
+    q('md-select .md-select-value .md-select-icon')+'{color:rgba(235,240,250,.7)!important}',
+    q('md-chips .md-chips')+'{'+glass+';box-shadow:none!important;padding:4px 10px!important;min-height:40px!important}',
+    q('.md-errors-spacer')+'{min-height:0!important}',
+    /* datum- en tijdkiezer */
+    q('md-datepicker .md-datepicker-input-container')+','+q('sg-timepicker .sg-timepicker-input-container')+'{'+glass+';height:40px!important;display:inline-flex!important;align-items:center!important;padding:0 6px 0 12px!important;margin-left:0!important}',
+    q('md-datepicker .md-datepicker-input')+','+q('sg-timepicker .sg-timepicker-input')+'{border:0!important;background:none!important;height:auto!important;padding:0!important;color:#eef1f5!important}',
+    q('md-datepicker .md-datepicker-expand-triangle')+','+q('sg-timepicker .sg-timepicker-expand-triangle')+'{border-top-color:rgba(235,240,250,.7)!important}',
+    q('md-datepicker .md-datepicker-button md-icon')+','+q('sg-timepicker .sg-timepicker-button md-icon')+'{color:rgba(235,240,250,.75)!important}',
+    /* titelveld bovenin dialogen */
+    'html body md-dialog > form > md-toolbar:has(md-input-container), html body md-dialog > md-toolbar:has(md-input-container){padding-top:12px!important;height:auto!important;min-height:64px!important;max-height:none!important}',
+    'html body md-dialog md-toolbar md-input-container{margin-top:14px!important;margin-bottom:6px!important}',
+    /* schuifjes */
+    'html body md-slider .md-track-container{height:4px!important}',
+    'html body md-slider .md-track{background:rgba(235,240,250,.18)!important;border-radius:4px!important;height:4px!important}',
+    'html body md-slider .md-track.md-track-fill{background:linear-gradient(90deg,#7d9fe0,#4a6fae)!important}',
+    'html body md-slider .md-thumb:after{background:linear-gradient(160deg,#9db8ec,#5a7fc0)!important;border:2px solid rgba(235,240,250,.85)!important;box-shadow:0 0 0 4px rgba(100,140,220,.18)!important}',
+    'html body md-slider.md-min .md-thumb:after{background:rgba(22,26,34,.9)!important;border-color:rgba(235,240,250,.6)!important}',
+    'html body md-slider .md-sign{background:#4a6fae!important}',
+    'html body md-slider .md-sign:after{border-top-color:#4a6fae!important}',
+    'html body md-slider .md-focus-ring{background:rgba(100,140,220,.25)!important}',
+    /* datumkalender-popup */
+    P+'{border-radius:14px!important;overflow:hidden!important;border:1px solid rgba(235,240,250,.18)!important;box-shadow:0 18px 40px rgba(0,0,0,.45)!important;background:rgba(32,37,47,.96)!important;backdrop-filter:blur(14px)!important}',
+    P+' .md-datepicker-input-mask{display:none!important}',
+    P+' .md-datepicker-calendar, '+P+' md-calendar, '+P+' .md-calendar{background:transparent!important}',
+    P+' .md-calendar-day-header, '+P+' .md-calendar-day-header th{background:rgba(255,255,255,.05)!important;color:rgba(235,240,250,.65)!important}',
+    P+' .md-calendar-date-selection-indicator{border-radius:10px!important}',
+    P+' .md-calendar-date:hover .md-calendar-date-selection-indicator{background:rgba(100,140,220,.22)!important}',
+    P+' .md-calendar-selected-date .md-calendar-date-selection-indicator, '+P+' .md-calendar-date.md-focus.md-calendar-selected-date .md-calendar-date-selection-indicator{background:linear-gradient(160deg,#7d9fe0,#4a6fae)!important;color:#fff!important}',
+    P+' .md-calendar-date.md-calendar-date-today .md-calendar-date-selection-indicator{border:1px solid rgba(125,159,224,.8)!important}',
+    P+' .md-calendar-month-label{color:#9db8ec!important;font-weight:600!important}',
+    /* leesbare knoplabels (contact bewerken) */
+    'html body label.button-label{color:rgba(235,240,250,.82)!important}',
+    /* verwijderknoppen overal als prullenbak-tegel, plus-knoppen blauw */
+    B+'{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:11px!important;background:rgba(235,240,250,.06)!important;border:1px solid rgba(235,240,250,.16)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;box-shadow:none!important}',
+    B+' md-icon{font-size:0!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;line-height:20px!important;color:rgba(235,240,250,.72)!important;margin:0!important;background:none!important}',
+    B+' md-icon::before{content:"delete_outline";font-family:"Material Icons";font-size:20px;line-height:20px;font-feature-settings:"liga";-webkit-font-feature-settings:"liga"}',
+    B+':hover{background:rgba(220,90,90,.18)!important;border-color:rgba(230,110,110,.5)!important}',
+    B+':hover md-icon{color:#f2a6a6!important}',
+    'html body .md-button > md-icon[aria-label="add_circle"]{color:#9db8ec!important}',
+    /* zoekbalk in de berichtenlijst */
+    T+'{margin-top:14px!important;margin-bottom:0!important;padding-top:0!important}',
+    T+' > label{transform:translate3d(2px,-2px,0) scale(.8)!important;bottom:100%!important;top:auto!important;transform-origin:left bottom!important;color:rgba(235,240,250,.65)!important}',
+    T+' .md-input, '+T+' md-select .md-select-value{height:34px!important;'+glass+';padding:0 10px!important;color:#eef1f5!important;display:flex!important;align-items:center!important;border-bottom-width:1px!important}',
+    T+'.md-input-focused .md-input{border-color:rgba(120,160,230,.7)!important;box-shadow:0 0 0 3px rgba(100,140,220,.18)!important}',
+    T+' md-select{margin:0!important}',
+    T+' .md-errors-spacer{display:none!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-fieldsall')) return; var s=document.createElement('style'); s.id='pdb-fieldsall'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
