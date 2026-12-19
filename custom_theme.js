@@ -1,0 +1,711 @@
+/*
+ * SOGo "Liquid Glass" (dark) theme - https://github.com/MadPatrick/ns8-sogo-liquid-glass
+ * Gebaseerd op de Liquid Glass-thema van Spotweb (dark): donkerblauw kleurveld
+ * met zachte gekleurde vlekken, panelen van rookglas met blur, lichte tekst.
+ *
+ * 1. Zet het voorgecompileerde (groene) css/theme-default.css uit, zodat het
+ *    runtime-thema hieronder overal geldt.
+ * 2. Definieert donkere paletten voor Angular Material.
+ * 3. Voegt glass-CSS toe aan het einde van <head>.
+ */
+(function() {
+  'use strict';
+
+  // --- 1. voorgecompileerd standaardthema uitzetten -----------------------
+  var links = document.querySelectorAll('link[href*="css/theme-default.css"]');
+  for (var i = 0; i < links.length; i++) { links[i].parentNode.removeChild(links[i]); }
+
+  // --- 3. glass-CSS ---------------------------------------------------------
+  var css = [
+    ':root{',
+    '  --lg-bg:#1B1E24;',
+    '  --lg-text:#EEF3FF; --lg-text-2:#C9CFDA; --lg-muted:#9AA3B2;',
+    '  --lg-brand:#2F7CF6; --lg-accent:#A3B6D4;',
+    '  --lg-surface:rgba(78,84,98,0.40); --lg-surface-solid:rgba(44,48,58,0.97);',
+    '  --lg-pane:rgba(40,44,54,0.50); --lg-list:rgba(34,37,45,0.58);',
+    '  --lg-topbar:rgba(58,63,74,0.55);',
+    '  --lg-hover:rgba(255,255,255,0.075); --lg-selected:rgba(110,140,190,0.30);',
+    '  --lg-border:rgba(210,218,230,0.16); --lg-divider:rgba(210,218,230,0.10);',
+    '  --lg-edge:rgba(225,230,238,0.38);',
+    '  --lg-blur:blur(28px) saturate(190%); --lg-blur-soft:blur(20px) saturate(180%);',
+    '  --lg-sheen:linear-gradient(155deg,rgba(235,240,248,0.14) 0%,rgba(235,240,248,0.04) 32%,rgba(235,240,248,0) 55%);',
+    '  --lg-shadow:0 1px 1px rgba(0,0,0,0.30),0 12px 32px rgba(0,8,32,0.45);',
+    '  --lg-shadow-pop:0 28px 64px rgba(0,6,24,0.65),0 2px 8px rgba(0,0,0,0.35);',
+    '  --lg-btn:linear-gradient(180deg,#424B5C 0%,#262C38 100%);',
+    '}',
+
+    /* kleurveld */
+    'html{background:',
+    '  radial-gradient(1100px 620px at 6% -10%,rgba(148,163,184,0.38),transparent 62%),',
+    '  radial-gradient(900px 600px at 100% 0%,rgba(120,128,145,0.34),transparent 60%),',
+    '  radial-gradient(900px 700px at 90% 100%,rgba(130,145,160,0.28),transparent 62%),',
+    '  radial-gradient(800px 640px at 0% 100%,rgba(100,110,128,0.32),transparent 60%),',
+    '  var(--lg-bg) !important;background-attachment:fixed !important;color-scheme:dark;}',
+    'body{background:transparent !important;color:var(--lg-text);}',
+    'body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;background:',
+    '  radial-gradient(32vmax 32vmax at 25% 30%,rgba(160,170,188,0.24),transparent 70%),',
+    '  radial-gradient(28vmax 28vmax at 75% 40%,rgba(125,133,150,0.22),transparent 70%),',
+    '  radial-gradient(30vmax 30vmax at 50% 80%,rgba(140,150,165,0.18),transparent 70%);}',
+
+    /* grote vlakken doorzichtig, zodat het kleurveld zichtbaar is */
+    'main.view, main.view.md-bg, [ui-view] > md-content, md-content, .md-virtual-repeat-container,',
+    '.md-virtual-repeat-scroller, .md-virtual-repeat-offsetter, section[ui-view], .view-detail > md-content',
+    '{background-color:transparent !important;}',
+
+    /* zijbalk */
+    'md-sidenav.md-sidenav-left{background:var(--lg-pane) !important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);',
+    '  border-right:1px solid var(--lg-border);box-shadow:none !important;}',
+    'md-sidenav.md-sidenav-left > md-toolbar{background:var(--lg-sheen),rgba(78,84,98,0.35) !important;color:var(--lg-text) !important;',
+    '  border-bottom:1px solid var(--lg-divider);}',
+    'md-sidenav.md-sidenav-left md-content{background-color:transparent !important;color:var(--lg-text);}',
+    'md-sidenav md-list-item, md-sidenav md-list-item .md-list-item-text, md-sidenav md-list-item p, md-sidenav .md-subheader{color:var(--lg-text-2) !important;background:transparent !important;}',
+    'md-sidenav md-icon{color:var(--lg-muted) !important;}',
+    'md-sidenav md-list-item:hover{background:var(--lg-hover) !important;}',
+    'md-sidenav md-list-item.md-bg, md-sidenav md-list-item[class*="sg-active"], md-sidenav md-list-item.md-default-theme.md-bg{',
+    '  background:var(--lg-selected) !important;color:var(--lg-text) !important;border-radius:12px;}',
+    'md-sidenav md-divider{border-color:var(--lg-divider) !important;}',
+
+    /* bovenste balk (datum, navigatie) */
+    'md-toolbar.toolbar-main{background:var(--lg-topbar) !important;color:var(--lg-text) !important;',
+    '  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-bottom:1px solid var(--lg-border);box-shadow:none !important;}',
+    'md-toolbar.toolbar-main md-icon, md-toolbar.toolbar-main .md-button{color:var(--lg-text-2) !important;}',
+    'md-toolbar.toolbar-main .sg-date-today{color:var(--lg-text) !important;opacity:.9;}',
+
+    /* berichtenlijst */
+    '.view-list{background:var(--lg-list) !important;-webkit-backdrop-filter:var(--lg-blur-soft);backdrop-filter:var(--lg-blur-soft);',
+    '  border-right:1px solid var(--lg-border);}',
+    '.view-list md-toolbar, .view-detail md-toolbar{background:rgba(78,84,98,0.30) !important;color:var(--lg-text) !important;',
+    '  border-bottom:1px solid var(--lg-divider);box-shadow:none !important;}',
+    '.view-list md-toolbar md-icon, .view-list md-toolbar input, .view-list md-toolbar .md-button{color:var(--lg-text-2) !important;}',
+    '.view-list md-list-item{background:transparent !important;color:var(--lg-text) !important;border-bottom:1px solid var(--lg-divider);}',
+    '.view-list md-list-item:nth-child(even){background:rgba(255,255,255,0.025) !important;}',
+    '.view-list md-list-item:hover{background:var(--lg-hover) !important;}',
+    '.view-list md-list-item.md-bg, .view-list md-list-item.md-accent.md-bg{background:var(--lg-selected) !important;',
+    '  box-shadow:inset 3px 0 0 var(--lg-brand);color:var(--lg-text) !important;}',
+    '.view-list md-list-item .md-list-item-text, .view-list md-list-item p, .view-list md-list-item h3, .view-list md-list-item h4,',
+    '.view-list md-list-item .sg-tile-content, .view-list md-list-item span{color:inherit !important;}',
+    '.view-list md-list-item .sg-tile-date, .view-list md-list-item .sg-tile-size, .view-list md-list-item .msg-size,',
+    '.view-list md-list-item .md-caption{color:var(--lg-muted) !important;}',
+    '.view-list md-list-item md-icon{color:var(--lg-muted) !important;}',
+    '.view-list md-list-item sg-avatar-image md-icon{color:var(--lg-accent) !important;}',
+
+    /* berichtweergave */
+    '.view-detail{background:transparent !important;}',
+    '.view-detail md-card, md-card{background:var(--lg-sheen),var(--lg-surface) !important;color:var(--lg-text) !important;',
+    '  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid var(--lg-border);',
+    '  border-radius:20px !important;box-shadow:var(--lg-shadow) !important;}',
+    'md-card md-card-actions, md-card md-card-content{background:transparent !important;}',
+    'md-card .msg-date, md-card .md-caption, md-card .msg-recipients{color:var(--lg-muted) !important;}',
+    'md-card a{color:#8DB8FF;}',
+    /* HTML-mail zelf houden we licht: veel mails gaan uit van een witte achtergrond */
+    '.msg-body .sg-mail-part{background:#FFFFFF;color:#111827;border-radius:14px;padding:12px;}',
+    '.msg-body .sg-mail-part a{color:#1d4fb8;}',
+    'md-whiteframe, .md-whiteframe-z1, .md-whiteframe-z2{box-shadow:none !important;}',
+    'md-card md-whiteframe{background:rgba(255,183,77,0.08) !important;border:1px solid rgba(255,183,77,0.25);border-radius:12px;}',
+
+    /* menu\'s, dialogen, keuzelijsten, tooltips */
+    'md-menu-content, .md-select-menu-container md-select-menu, md-select-menu md-content, md-dialog, md-dialog md-dialog-content,',
+    '.md-autocomplete-suggestions-container, md-bottom-sheet, md-toast .md-toast-content, md-datepicker .md-datepicker-calendar-pane',
+    '{background:var(--lg-surface-solid) !important;color:var(--lg-text) !important;}',
+    'md-menu-content, md-dialog, .md-select-menu-container md-select-menu, .md-autocomplete-suggestions-container{',
+    '  border:1px solid var(--lg-border);border-radius:16px !important;box-shadow:var(--lg-shadow-pop) !important;',
+    '  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);}',
+    'md-dialog md-toolbar{background:rgba(70,76,90,0.60) !important;color:var(--lg-text) !important;}',
+    'md-menu-item > .md-button, md-option, .md-autocomplete-suggestions li{color:var(--lg-text) !important;}',
+    'md-menu-item > .md-button:hover, md-option:hover, md-option[selected], .md-autocomplete-suggestions li:hover, .md-autocomplete-suggestions li.selected',
+    '{background:var(--lg-hover) !important;}',
+    '.md-tooltip, md-tooltip .md-content{background:rgba(44,48,58,0.96) !important;color:var(--lg-text) !important;}',
+
+    /* invoervelden */
+    'md-input-container label, md-input-container .md-placeholder{color:var(--lg-muted) !important;}',
+    'md-input-container .md-input, input, textarea, md-select .md-select-value{color:var(--lg-text) !important;border-color:var(--lg-border) !important;}',
+    'md-input-container.md-input-focused .md-input{border-color:var(--lg-brand) !important;}',
+    'input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus{',
+    '  -webkit-text-fill-color:var(--lg-text) !important;-webkit-box-shadow:0 0 0 1000px rgba(52,57,68,1) inset !important;',
+    '  caret-color:var(--lg-text);transition:background-color 9999s;}',
+
+    /* knoppen: grafiet glas zoals Spotweb */
+    '.md-button.md-fab, .md-button.md-raised.md-accent, .md-button.md-raised.md-primary{background:var(--lg-btn) !important;',
+    '  color:#FFFFFF !important;border:1px solid var(--lg-edge);box-shadow:0 4px 16px rgba(0,0,0,0.45) !important;}',
+    '.md-button.md-fab md-icon{color:#FFFFFF !important;}',
+    '.md-button.md-fab:hover{filter:brightness(1.15);}',
+    '.md-button.md-accent:not(.md-raised):not(.md-fab){color:#8DB8FF !important;}',
+
+    /* inlogpagina */
+    '[ui-view=login], [ui-view=login] > md-content{background:transparent !important;}',
+    '#loginContent{background:var(--lg-sheen),var(--lg-surface) !important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);',
+    '  border:1px solid var(--lg-border);border-top-color:var(--lg-edge);border-radius:28px;overflow:hidden;',
+    '  box-shadow:var(--lg-shadow-pop) !important;max-width:1000px;margin-left:auto;margin-right:auto;}',
+    '#loginContent .sg-logo{background:transparent !important;}',
+    '#loginContent .sg-login, #loginContent .sg-login.md-bg{background:rgba(30,33,40,0.40) !important;color:var(--lg-text) !important;',
+    '  border-left:1px solid var(--lg-divider);}',
+    '#loginContent sg-ripple, #loginContent sg-ripple.md-bg{background:rgba(30,33,40,0.55) !important;}',
+    '#loginContent .md-fg, #loginContent md-icon, #loginContent label, #loginContent .md-switch-label{color:var(--lg-text-2) !important;}',
+    '#loginContent md-switch .md-bar{background-color:rgba(210,218,230,0.25) !important;}',
+    '#loginContent md-switch.md-checked .md-thumb{background-color:var(--lg-brand) !important;}',
+    '.motd{color:var(--lg-text-2) !important;border-color:var(--lg-border) !important;}',
+
+    /* overig */
+    'md-divider{border-top-color:var(--lg-divider) !important;}',
+    '.md-subheader, .md-subheader .md-subheader-inner{background:transparent !important;color:var(--lg-muted) !important;}',
+    'md-progress-linear .md-container{background-color:rgba(210,218,230,0.15) !important;}',
+    'md-progress-linear .md-bar{background-color:var(--lg-brand) !important;}',
+    '*{scrollbar-width:thin;scrollbar-color:rgba(210,218,230,0.25) transparent;}',
+    '::-webkit-scrollbar{width:10px;height:10px;} ::-webkit-scrollbar-track{background:transparent;}',
+    '::-webkit-scrollbar-thumb{background:rgba(210,218,230,0.22);border-radius:10px;border:2px solid transparent;background-clip:padding-box;}'
+  ].join('\n');
+  var style = document.createElement('style');
+  style.id = 'pdb-liquid-glass';
+  style.appendChild(document.createTextNode(css));
+  document.head.appendChild(style);
+
+  // --- 2. paletten ----------------------------------------------------------
+  angular.module('SOGo.Common')
+    .config(configure);
+
+  configure.$inject = ['$mdThemingProvider'];
+  function configure($mdThemingProvider) {
+
+    // Achtergrond: donker navy (Spotweb dark), lichter naar 50
+    var bg = $mdThemingProvider.extendPalette('grey', {
+      '50':   '4a505c',
+      '100':  '424752',
+      '200':  '343842',   // rechterpaneel, menu's
+      '300':  '2b2e36',   // zijbalk
+      '400':  '30343c',
+      '500':  '9aa3b2',   // gedempte tekst ("geen bericht geselecteerd")
+      '600':  '292c33',
+      '700':  '25282e',
+      '800':  '23262c',
+      '900':  '1f2227',
+      'A100': '383c46',
+      'A200': '2e3139',
+      'A400': '24272d',
+      'A700': '1b1e24',
+      '1000': '646c7c',   // bezette tijden in de agenda
+      'contrastDefaultColor': 'light'
+    });
+    $mdThemingProvider.definePalette('lg-bg', bg);
+
+    // Primair: donker glasblauw voor werkbalken
+    var primary = $mdThemingProvider.extendPalette('blue-grey', {
+      '100':  '343842',   // draadweergave
+      '200':  '3e434e',
+      '300':  '56627a',   // afspraken in de deelnemerseditor
+      '400':  '3a3f4a',
+      '500':  '40454f',
+      '600':  '30343c',
+      '700':  'b4bccb',   // uren in de agenda
+      'A700': '2f7cf6',
+      'contrastDefaultColor': 'light',
+      'contrastDarkColors': ['700']
+    });
+    $mdThemingProvider.definePalette('lg-primary', primary);
+
+    // Accent: Spotweb-merkblauw
+    var accent = $mdThemingProvider.extendPalette('blue', {
+      '100':  '8db8ff',
+      '200':  '6ea8fe',
+      '300':  '343842',
+      '400':  '4f6286',
+      '500':  '2f7cf6',
+      '600':  '2f7cf6',
+      '700':  '2563eb',
+      'A100': '343842',
+      'A200': '3d8bfd',
+      'A400': '4f6286',
+      'A700': '8db8ff',
+      'contrastDefaultColor': 'light',
+      'contrastDarkColors': []
+    });
+    $mdThemingProvider.definePalette('lg-accent', accent);
+
+    $mdThemingProvider.theme('default')
+      .primaryPalette('lg-primary', {
+        'default': '400',
+        'hue-1':   '400',
+        'hue-2':   '600',
+        'hue-3':   'A700'
+      })
+      .accentPalette('lg-accent', {
+        'default': '600',
+        'hue-1':   '300',
+        'hue-2':   '400',
+        'hue-3':   'A700'
+      })
+      .warnPalette('red')
+      .backgroundPalette('lg-bg', {
+        'default': 'A400',
+        'hue-1':   '800',
+        'hue-2':   '900',
+        'hue-3':   'A200'
+      })
+      .dark();
+
+    $mdThemingProvider.generateThemesOnDemand(false);
+  }
+})();
+
+/* PDB aanvulling 2026-12-19: agenda, editor en kleine restpunten (in browser getest) */
+;(function(){var css=String.raw`
+html body .clickableHourCell,html body .clickableHourCell.outOfDay{background-color:transparent !important}
+html body .clickableHourCell.outOfDay{background-color:rgba(0,0,0,.22) !important}
+html body .clickableHourCell,html body .hours .hour,html body .day,html body .days .day{border-color:rgba(255,255,255,.07) !important}
+html body [class^="minutes"],html body [class*=" minutes"]{border-color:rgba(255,255,255,.06) !important}
+html body .md-toolbar-tools{background-color:transparent !important}
+html body .daysView,html body .daysView *,html body .sg-calendar-day-header,html body .sg-calendar-day-header *{opacity:1 !important}
+html body .daysView,html body .daysView *{color:#e6eaf2 !important}
+html body .ck.ck-toolbar,html body .ck.ck-editor__top .ck-sticky-panel__content{background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.09) !important}
+html body .ck.ck-button,html body .ck.ck-button .ck-icon,html body .ck.ck-toolbar .ck-icon{color:#c7cfdd !important}
+html body .ck.ck-button:hover:not(.ck-disabled),html body .ck.ck-button.ck-on{background:rgba(255,255,255,.08) !important}
+html body .ck.ck-editor__main>.ck-editor__editable,html body .ck.ck-editor__editable:not(.ck-editor__nested-editable){background:rgba(255,255,255,.03) !important;color:#e6eaf2 !important;border-color:rgba(255,255,255,.09) !important}
+html body .ck.ck-editor__editable.ck-focused:not(.ck-editor__nested-editable){border-color:#3b82f6 !important;box-shadow:none !important}
+html body .ck.ck-dropdown__panel,html body .ck.ck-balloon-panel{background:#141a28 !important;border-color:rgba(255,255,255,.09) !important}
+html body .ck.ck-list,html body .ck.ck-list__item .ck-button{background:transparent !important;color:#e6eaf2 !important}
+html body .sg-md-caption.md-fg.md-primary{color:#8d97ab !important}
+`;function add(){if(document.getElementById('pdb-fix'))return;var s=document.createElement('style');s.id='pdb-fix';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* PDB 2026-12-19: duidelijk verschil gelezen / ongelezen in de berichtenlijst */
+;(function(){var css=String.raw`
+html body .view-list .sg-message-list-item .sg-md-subhead,html body .view-list .sg-message-list-item .sg-md-body,html body .view-list .sg-message-list-item .sg-tile-date{font-weight:400 !important;color:#AEB6C4 !important}
+html body .view-list .sg-message-list-item.unread .sg-md-subhead,html body .view-list .sg-message-list-item.unread .sg-md-body,html body .view-list .unread .sg-md-subhead,html body .view-list .unread .sg-md-body{font-weight:700 !important;color:#FFFFFF !important}
+html body .view-list .sg-message-list-item.unread .sg-tile-date,html body .view-list .unread .sg-tile-date{font-weight:600 !important;color:#8DB8FF !important}
+html body .view-list .sg-message-list-item.unread,html body .view-list md-list-item.unread{box-shadow:inset 3px 0 0 #6EA8FE}
+`;function add(){if(document.getElementById('pdb-unread'))return;var s=document.createElement('style');s.id='pdb-unread';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* PDB 2026-12-19: berichtweergave lichter, bijlagen als licht glas, adres-chips leesbaar */
+;(function(){var css=String.raw`
+html body .view-detail md-card{background:linear-gradient(155deg,rgba(235,240,248,0.16) 0%,rgba(235,240,248,0.05) 35%,rgba(235,240,248,0) 60%),rgba(130,137,152,0.62) !important}
+html body .msg-body .sg-mail-part{background:transparent !important;color:#EEF3FF !important;padding:0 !important;border-radius:0 !important}
+html body .msg-body .sg-mail-part[ng-bind-html]{background:#FFFFFF !important;color:#111827 !important;padding:12px !important;border-radius:14px !important}
+html body .msg-body .sg-mail-part md-card{background:rgba(255,255,255,0.12) !important;border:1px solid rgba(225,230,238,0.28) !important;border-radius:14px !important;box-shadow:0 4px 14px rgba(0,0,0,0.18) !important;-webkit-backdrop-filter:none;backdrop-filter:none;margin:6px 8px 6px 0 !important;min-width:220px}
+html body .msg-body .sg-mail-part md-card md-card-content,html body .msg-body .sg-mail-part md-card md-dialog-actions{background:transparent !important}
+html body .msg-body .sg-attachment-name{color:#EEF3FF !important;font-weight:500}
+html body .msg-body .sg-attachment-size{color:#C9CFDA !important}
+html body .msg-body .sg-label-outline{color:#EEF3FF !important;border-color:rgba(225,230,238,0.45) !important;background:rgba(255,255,255,0.08) !important;border-radius:6px}
+html body .msg-body .sg-mail-part md-card md-icon{color:#DDE3EC !important}
+html body .msg-body .sg-mail-part md-card .md-button:hover{background:rgba(255,255,255,0.12) !important;border-radius:50%}
+html body .view-detail md-chip,html body md-card md-chip{background:rgba(255,255,255,0.12) !important;color:#E4E8EF !important;border:1px solid rgba(225,230,238,0.22)}
+html body .view-detail md-chip md-icon{color:#C9CFDA !important}
+`;function add(){if(document.getElementById('pdb-mailview'))return;var s=document.createElement('style');s.id='pdb-mailview';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* PDB bovenbalk 2026-12-19: grafische iconknoppen en datumtegel (in browser getest) */
+;(function(){var css=String.raw`
+html body md-toolbar.toolbar-main{min-height:68px !important;height:68px !important;padding:0 10px !important}
+html body md-toolbar.toolbar-main .md-toolbar-tools{height:68px !important;max-height:68px !important;gap:10px}
+html body md-toolbar.toolbar-main .md-icon-button{width:42px !important;height:42px !important;min-width:42px !important;min-height:42px !important;padding:0 !important;margin:0 3px !important;border-radius:13px !important;display:inline-flex !important;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)) !important;border:1px solid rgba(235,240,250,.16) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.25) !important;transition:transform .15s ease,box-shadow .15s ease,background .15s ease !important}
+html body md-toolbar.toolbar-main .md-icon-button md-icon{font-size:23px !important;width:23px !important;height:23px !important;min-width:23px;min-height:23px;line-height:23px !important;margin:0 !important;background:linear-gradient(180deg,#ffffff 0%,#e1e7f0 50%,#aebfd9 100%) !important;-webkit-background-clip:text !important;background-clip:text !important;color:transparent !important;-webkit-text-fill-color:transparent !important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+html body md-toolbar.toolbar-main .md-icon-button:hover:not([disabled]){transform:translateY(-1px);background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.06)) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 20px rgba(0,0,0,.3) !important}
+html body md-toolbar.toolbar-main .sg-toolbar-group-last .md-icon-button[disabled]{opacity:1 !important;background:linear-gradient(150deg,#6b8fd0 0%,#4a6fae 55%,#3d5a8f 100%) !important;border-color:rgba(190,210,245,.45) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(74,111,174,.45) !important}
+html body md-toolbar.toolbar-main .sg-toolbar-group-last .md-icon-button[disabled] md-icon{background:none !important;color:#fff !important;-webkit-text-fill-color:#fff !important}
+html body md-toolbar.toolbar-main .sg-toolbar-group-last .md-icon-button:last-child{margin-left:14px !important}
+html body md-toolbar.toolbar-main .sg-toolbar-group-last .md-icon-button:last-child:hover md-icon{background:linear-gradient(180deg,#ffd0d0,#f08a8a) !important;-webkit-background-clip:text !important;background-clip:text !important}
+html body md-toolbar.toolbar-main .sg-date-today{order:-1;margin:0 4px 0 6px !important;width:50px;height:50px;border-radius:14px;display:flex !important;align-items:center;justify-content:center;padding-top:12px;box-sizing:border-box;position:relative;overflow:hidden;font-size:24px !important;font-weight:600 !important;line-height:1 !important;letter-spacing:-.5px;color:#f3f6fb !important;background:linear-gradient(170deg,rgba(255,255,255,.14),rgba(255,255,255,.04)) !important;border:1px solid rgba(235,240,250,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 4px 14px rgba(0,0,0,.28)}
+html body md-toolbar.toolbar-main .sg-date-today::before{content:"";position:absolute;left:0;right:0;top:0;height:13px;background:linear-gradient(90deg,#6b8fd0,#4a6fae)}
+html body md-toolbar.toolbar-main .sg-date-group{order:0;display:flex !important;flex-direction:column;align-items:flex-start !important;justify-content:center !important;padding:0 6px !important;gap:1px}
+html body md-toolbar.toolbar-main .sg-date-group p{margin:0 !important;line-height:1.2 !important;text-align:left !important}
+html body md-toolbar.toolbar-main .sg-date-group .sg-day{font-size:15px !important;font-weight:600 !important;color:#eef1f5 !important;text-transform:capitalize !important;letter-spacing:0 !important}
+html body md-toolbar.toolbar-main .sg-date-group .sg-month,html body md-toolbar.toolbar-main .sg-date-group .sg-year{display:inline !important;font-size:12px !important;color:#9aa1ad !important;text-transform:capitalize !important;letter-spacing:.2px !important}
+@media (min-width:1280px){html body md-toolbar.toolbar-main .md-icon-button.hide-gt-md{display:none !important}}
+@media (max-width:1279px){html body md-toolbar.toolbar-main .md-icon-button.hide.show-gt-md{display:none !important}}
+html body md-toolbar.toolbar-main .sg-toolbar-group-1 > .md-icon-button{order:-2}
+html body md-toolbar.toolbar-main .sg-date-group{flex-direction:row !important;flex-wrap:wrap;align-items:baseline !important;align-content:center;width:auto;max-width:170px;column-gap:4px !important;row-gap:2px !important}
+html body md-toolbar.toolbar-main .sg-date-group .sg-day{flex-basis:100%}
+html body md-toolbar.toolbar-main .sg-date-today{flex:0 0 50px !important;min-width:50px !important;max-width:50px !important}
+html body md-toolbar.toolbar-main .sg-date-group{flex:0 0 auto !important;min-width:150px !important;max-width:none !important}
+html body md-toolbar.toolbar-main .sg-date-group .sg-month,html body md-toolbar.toolbar-main .sg-date-group .sg-year{display:block !important;flex:0 0 auto !important;width:auto !important}
+html body md-toolbar.toolbar-main .sg-date-group{display:grid !important;grid-template-columns:auto auto;justify-content:start !important;justify-items:start;column-gap:4px !important}
+html body md-toolbar.toolbar-main .sg-date-group .sg-day{grid-column:1 / -1}
+`;function add(){if(document.getElementById('pdb-top'))return;var s=document.createElement('style');s.id='pdb-top';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* PDB gebruikersblok 2026-12-19: avatarbadge, glazen kaart, tandwielknop, quotabalk (in browser getest) */
+;(function(){var css=String.raw`
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall{margin:10px 10px 6px !important;border-radius:16px !important;min-height:0 !important;height:auto !important;padding:14px 12px !important;display:flex !important;flex-direction:row !important;align-items:center !important;gap:12px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.035)) !important;border:1px solid rgba(235,240,250,.16) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.22) !important}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall sg-avatar-image{flex:0 0 52px !important;width:52px !important;height:52px !important;margin:0 !important;border-radius:50% !important;position:relative;background:linear-gradient(150deg,#6b8fd0 0%,#4a6fae 55%,#3d5a8f 100%) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px rgba(107,143,208,.22),0 6px 16px rgba(74,111,174,.45) !important;display:flex !important;align-items:center;justify-content:center;overflow:hidden}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall sg-avatar-image .sg-icon-badge-container{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall sg-avatar-image md-icon:not(.sg-icon--badge){color:#fff !important;background:none !important;padding:0 !important;font-size:30px !important;width:30px !important;height:30px !important;min-width:30px;min-height:30px;line-height:30px !important;margin:0 !important}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall sg-avatar-image img{border-radius:50%;width:100%;height:100%;object-fit:cover}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall > div{flex:1 1 auto;min-width:0;display:flex !important;align-items:center !important;gap:8px}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall > div > div{min-width:0;flex:1 1 auto}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall .sg-md-title{font-size:16px !important;font-weight:700 !important;color:#f4f6fa !important;margin:0 0 2px !important;line-height:1.25 !important;letter-spacing:.1px}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall .md-caption{font-size:12px !important;color:#9fa7b3 !important;margin:0 !important;line-height:1.3 !important}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall .md-icon-button{flex:0 0 38px;width:38px !important;height:38px !important;min-width:38px !important;min-height:38px !important;padding:0 !important;margin:0 !important;border-radius:12px !important;display:inline-flex !important;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)) !important;border:1px solid rgba(235,240,250,.16) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.22) !important;transition:transform .15s ease,background .15s ease}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall .md-icon-button:hover{transform:translateY(-1px);background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.06)) !important}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall .md-icon-button md-icon{font-size:21px !important;width:21px !important;height:21px !important;min-width:21px;min-height:21px;line-height:21px !important;margin:0 !important;background:linear-gradient(180deg,#ffffff 0%,#e1e7f0 50%,#aebfd9 100%) !important;-webkit-background-clip:text !important;background-clip:text !important;color:transparent !important;-webkit-text-fill-color:transparent !important;transition:transform .4s ease}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall .md-icon-button:hover md-icon{transform:rotate(60deg)}
+html body md-sidenav.md-sidenav-left section.sg-account-section > md-list > md-list-item:first-child{margin:4px 10px !important;border-radius:12px !important;background:rgba(255,255,255,.05) !important;border:1px solid rgba(235,240,250,.10)}
+html body md-sidenav.md-sidenav-left .sg-quota md-progress-linear,html body md-sidenav.md-sidenav-left md-progress-linear{margin:6px 14px 2px !important;width:auto !important;height:6px !important;border-radius:6px !important;overflow:hidden}
+html body md-sidenav.md-sidenav-left md-progress-linear .md-container{height:6px !important;border-radius:6px !important;background-color:rgba(255,255,255,.10) !important}
+html body md-sidenav.md-sidenav-left md-progress-linear .md-bar{height:6px !important;border-radius:6px !important;background:linear-gradient(90deg,#6b8fd0,#4a6fae) !important}
+`;function add(){if(document.getElementById('pdb-user'))return;var s=document.createElement('style');s.id='pdb-user';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* PDB 2026-12-19: gebruikerskaart binnen de zijbalk houden (geen overlap rechts) */
+;(function(){var css=String.raw`
+html body md-sidenav.md-sidenav-left{overflow-x:hidden !important}
+html body md-sidenav.md-sidenav-left > md-toolbar.md-tall{box-sizing:border-box !important;width:auto !important;max-width:calc(100% - 20px) !important;align-self:stretch !important;flex:0 0 auto !important}
+`;function add(){if(document.getElementById('pdb-userfix'))return;var s=document.createElement('style');s.id='pdb-userfix';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* PDB berichtwerkbalk 2026-12-19: glazen actieknoppen, avatarbadge afzender, meldingen als glazen balk (in browser getest) */
+;(function(){var css=String.raw`
+html body .view-detail md-card > md-card-actions .sg-icon-button,html body .view-detail md-card > md-card-actions .md-icon-button{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;padding:0 !important;margin:0 3px !important;border-radius:11px !important;display:inline-flex !important;align-items:center;justify-content:center;line-height:1 !important;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04)) !important;border:1px solid rgba(235,240,250,.18) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 10px rgba(0,0,0,.18) !important;transition:transform .15s ease,background .15s ease !important}
+html body .view-detail md-card > md-card-actions .sg-icon-button:hover,html body .view-detail md-card > md-card-actions .md-icon-button:hover{transform:translateY(-1px);background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08)) !important}
+html body .view-detail md-card > md-card-actions .sg-icon-button md-icon,html body .view-detail md-card > md-card-actions .md-icon-button md-icon{font-size:20px !important;width:20px !important;height:20px !important;min-width:20px;min-height:20px;line-height:20px !important;margin:0 !important;color:#f1f4f8 !important;fill:#f1f4f8 !important}
+html body .view-detail md-card > md-card-actions md-icon svg path:not([fill="none"]){fill:#f1f4f8 !important}
+html body .view-detail md-card > md-card-actions .sg-icon-button[aria-label*="erwijder"]:hover md-icon,html body .view-detail md-card > md-card-actions .sg-icon-button[aria-label*="elete"]:hover md-icon{color:#ffb4b4 !important}
+html body .view-detail md-card-content sg-avatar-image.md-tile-left{width:44px !important;height:44px !important;min-width:44px;border-radius:50% !important;display:flex !important;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(150deg,#6b8fd0 0%,#4a6fae 55%,#3d5a8f 100%) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px rgba(107,143,208,.20),0 4px 12px rgba(74,111,174,.40) !important;margin:0 14px 0 2px !important;flex:0 0 44px !important}
+html body .view-detail md-card-content sg-avatar-image.md-tile-left md-icon{color:#fff !important;background:none !important;padding:0 !important;font-size:26px !important;width:26px !important;height:26px !important;min-width:26px;min-height:26px;line-height:26px !important;margin:0 !important}
+html body .view-detail md-card-content sg-avatar-image.md-tile-left img{border-radius:50%;width:100%;height:100%;object-fit:cover}
+html body .view-detail md-card .hide-print md-list-item:has(md-icon.md-warn){margin:6px 14px !important;border-radius:14px !important;min-height:48px !important;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04)) !important;border:1px solid rgba(235,240,250,.16) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important}
+html body .view-detail md-card md-list-item md-icon.md-warn{width:30px !important;height:30px !important;min-width:30px;border-radius:9px;display:inline-flex !important;align-items:center;justify-content:center;font-size:18px !important;line-height:30px !important;color:#fff !important;background:linear-gradient(150deg,#6b8fd0,#4a6fae) !important;box-shadow:0 3px 10px rgba(74,111,174,.4)}
+html body .view-detail md-card md-list-item:has(md-icon.md-warn) p{color:#eef1f5 !important;font-weight:500 !important}
+html body .view-detail md-card md-list-item:has(md-icon.md-warn) md-icon:not(.md-warn){color:#e6ebf2 !important}
+`;function add(){if(document.getElementById('pdb-mv'))return;var s=document.createElement('style');s.id='pdb-mv';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* PDB 2026-12-19: afzender en ontvangers in gelijke afgeronde kaders, e-mailadressen op dezelfde hoogte */
+;(function(){var css=String.raw`
+html body .view-detail md-card-content > div[layout=row]{align-items:stretch !important;gap:12px;padding:0 14px 8px !important;box-sizing:border-box}
+html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact,html body .view-detail md-card-content > div[layout=row] > .msg-recipients{flex:1 1 calc(50% - 6px) !important;max-width:calc(50% - 6px) !important;box-sizing:border-box;margin:0 !important;padding:10px 14px !important;border-radius:14px !important;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04)) !important;border:1px solid rgba(235,240,250,.16) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;min-height:68px;display:flex !important;flex-direction:column;justify-content:center}
+html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact > div{align-items:center !important}
+html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact > div > div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact > div > div > span{display:block;font-weight:600;color:#f4f6fa !important;line-height:20px;margin:0 0 4px}
+html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact a.md-caption{display:inline-block;line-height:22px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(225,230,238,.22);color:#E4E8EF !important;text-decoration:none !important;font-size:12px !important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact a.md-caption:hover{background:rgba(255,255,255,.2)}
+html body .view-detail .msg-recipients > .pseudo-input-container--compact{padding:0 !important;margin:0 !important;min-height:0 !important}
+html body .view-detail .msg-recipients .pseudo-input-label{position:static !important;transform:none !important;display:block;line-height:20px !important;margin:0 0 4px !important;padding:0 !important;font-size:13px !important;font-weight:600;color:#f4f6fa !important}
+html body .view-detail .msg-recipients .pseudo-input-field{margin:0 !important;padding:0 !important;min-height:0 !important;border:0 !important}
+html body .view-detail .msg-recipients md-chips .md-chips{padding:0 !important;box-shadow:none !important}
+html body .view-detail .msg-recipients md-chip{margin:0 6px 4px 0 !important;height:24px !important;line-height:22px !important;font-size:12px !important}
+@media (max-width:599px){html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact,html body .view-detail md-card-content > div[layout=row] > .msg-recipients{flex-basis:100% !important;max-width:100% !important}}
+`;function add(){if(document.getElementById('pdb-from'))return;var s=document.createElement('style');s.id='pdb-from';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* PDB 2026-12-19: inlogpagina - iconen als blauwe tegels, opvallendere switch, info-knop als glazen tegel */
+;(function(){var css=String.raw`
+html body #loginContent md-input-container > md-icon:not(#password-visibility-icon),html body #loginContent .sg-login-content div[layout=row] > md-icon{width:30px !important;height:30px !important;min-width:30px !important;min-height:30px !important;border-radius:9px !important;display:inline-flex !important;align-items:center;justify-content:center;font-size:18px !important;line-height:30px !important;color:#fff !important;background:linear-gradient(150deg,#6b8fd0 0%,#4a6fae 55%,#3d5a8f 100%) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 3px 10px rgba(74,111,174,.40) !important}
+html body #loginContent md-input-container > md-icon:not(#password-visibility-icon){left:-2px !important;margin-top:-3px !important}
+html body #loginContent .sg-login-content div[layout=row] > md-icon{margin:0 8px 22px 0 !important}
+html body #loginContent #password-visibility-icon{width:30px !important;height:30px !important;min-width:30px !important;min-height:30px !important;border-radius:9px !important;display:inline-flex !important;align-items:center;justify-content:center;font-size:18px !important;line-height:30px !important;margin-top:-3px !important;color:#e6ebf2 !important;cursor:pointer;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04)) !important;border:1px solid rgba(235,240,250,.18) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 10px rgba(0,0,0,.22) !important;transition:background .15s ease,color .15s ease}
+html body #loginContent #password-visibility-icon:hover{color:#fff !important;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08)) !important}
+html body #loginContent md-switch .md-container{width:40px !important}
+html body #loginContent md-switch .md-bar{background:rgba(255,255,255,.28) !important;border:1px solid rgba(255,255,255,.38);box-sizing:border-box;height:16px !important;top:4px !important;border-radius:8px !important}
+html body #loginContent md-switch .md-thumb{background:#e9edf3 !important;box-shadow:0 2px 6px rgba(0,0,0,.45) !important}
+html body #loginContent md-switch.md-checked .md-bar{background:linear-gradient(90deg,#6b8fd0,#4a6fae) !important;border-color:rgba(190,210,245,.6)}
+html body #loginContent md-switch.md-checked .md-thumb{background:#fff !important;box-shadow:0 0 0 3px rgba(107,143,208,.35),0 2px 6px rgba(0,0,0,.45) !important}
+html body #loginContent md-switch .md-label{color:#fff !important;font-weight:500}
+html body #loginContent md-switch:hover .md-bar{border-color:rgba(255,255,255,.6)}
+html body #loginContent .md-icon-button:not(.md-fab){width:38px !important;height:38px !important;min-width:38px !important;padding:0 !important;border-radius:12px !important;display:inline-flex !important;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)) !important;border:1px solid rgba(235,240,250,.16) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.22) !important}
+html body #loginContent .md-icon-button:not(.md-fab) md-icon{color:#e6ebf2 !important;background:none !important;box-shadow:none !important;width:22px !important;height:22px !important;min-width:22px !important;font-size:22px !important;line-height:22px !important;margin:0 !important}
+`;function add(){if(document.getElementById('pdb-login'))return;var s=document.createElement('style');s.id='pdb-login';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* PDB 2026-12-19: inlogvelden als afgeronde glazen kaders (zoals Spotweb) */
+;(function(){var css=String.raw`
+html body #loginContent md-input-container .md-input,html body #loginContent md-input-container input{height:38px !important;line-height:36px !important;padding:0 12px !important;box-sizing:border-box !important;border:1px solid rgba(225,230,238,.22) !important;border-radius:12px !important;background:rgba(255,255,255,.06) !important;color:#f4f6fa !important;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease}
+html body #loginContent md-input-container .md-input:hover{border-color:rgba(225,230,238,.38) !important}
+html body #loginContent md-input-container.md-input-focused .md-input,html body #loginContent md-input-container .md-input:focus{border-color:#6b8fd0 !important;background:rgba(255,255,255,.09) !important;box-shadow:0 0 0 3px rgba(107,143,208,.25) !important;outline:none}
+html body #loginContent md-input-container.md-input-invalid .md-input{border-color:#ff8a8a !important}
+html body #loginContent md-input-container input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #353942 inset !important;border-radius:12px !important}
+html body #loginContent md-input-container .md-errors-spacer{min-height:6px !important}
+html body #loginContent md-input-container > md-icon:not(#password-visibility-icon){margin-top:1px !important}
+html body #loginContent #password-visibility-icon{margin-top:1px !important}
+html body #loginContent md-select .md-select-value{height:38px !important;min-height:38px !important;padding:0 12px !important;box-sizing:border-box;border:1px solid rgba(225,230,238,.22) !important;border-radius:12px !important;background:rgba(255,255,255,.06) !important;color:#f4f6fa !important}
+html body #loginContent md-select:focus .md-select-value,html body #loginContent md-select[aria-expanded=true] .md-select-value{border-color:#6b8fd0 !important;box-shadow:0 0 0 3px rgba(107,143,208,.25) !important}
+html body #loginContent md-select .md-select-value .md-select-icon{color:#C9CFDA !important}
+`;function add(){if(document.getElementById('pdb-loginfields'))return;var s=document.createElement('style');s.id='pdb-loginfields';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* pdb-loginfields2: labels boven de afgeronde invulvelden op de inlogpagina */
+(function(){
+  var css = [
+    'html body form[name=loginForm] md-input-container.md-icon-left{margin-top:26px!important}',
+    'html body form[name=loginForm] md-input-container.md-icon-left:first-of-type{margin-top:38px!important}',
+    'html body form[name=loginForm] md-input-container.md-icon-left > .md-input{padding-left:14px!important;padding-right:14px!important}',
+    'html body form[name=loginForm] md-input-container.md-icon-left > label{transform:translate3d(4px,-4px,0) scale(.85)!important;bottom:100%!important;top:auto!important;transform-origin:left top!important;transition:color .15s!important;color:rgba(235,240,250,.7)!important}',
+    'html body form[name=loginForm] md-input-container.md-icon-left.md-input-focused > label{color:#a9c4f0!important}',
+    'html body form[name=loginForm] md-input-container.md-input-invalid > .md-input{border-color:rgba(255,150,150,.45)!important}',
+    'html body form[name=loginForm] .layout-row > md-input-container.md-flex{margin-left:0!important}',
+    'html body form[name=loginForm] .layout-row > md-input-container.md-flex > label{left:4px!important;color:rgba(235,240,250,.7)!important}',
+    'html body form[name=loginForm] .layout-row > md-input-container.md-flex md-select{margin-left:-4px!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-loginfields2')) return; var s=document.createElement('style'); s.id='pdb-loginfields2'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-logincompact: inlogpagina compacter, switch tussen info- en pijlknop */
+(function(){
+  var F = 'html body form[name=loginForm]';
+  var css = [
+    F+'{position:relative!important}',
+    F+' > div > .layout-row.layout-align-center-center:has(md-switch){position:absolute!important;left:44px!important;right:72px!important;bottom:11px!important;height:46px!important;justify-content:center!important;z-index:2!important}',
+    F+' md-switch{margin:0!important;display:flex!important;align-items:center!important;width:auto!important;max-width:100%!important;height:auto!important}',
+    F+' md-switch .md-container{flex:0 0 40px!important;margin:0 10px 0 0!important}',
+    F+' md-switch .md-label{white-space:normal!important;font-size:13px!important;line-height:15px!important;width:auto!important;max-width:110px!important;margin:0!important}',
+    F+' md-input-container.md-icon-left{margin-top:22px!important;margin-bottom:4px!important}',
+    F+' md-input-container.md-icon-left:first-of-type{margin-top:30px!important}',
+    F+' > div > .layout-row.layout-align-start-end{margin-bottom:10px!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-logincompact')) return; var s=document.createElement('style'); s.id='pdb-logincompact'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* PDB 2026-12-19: kaders in de berichtweergave (afzender, Aan, meldingen) donkerder, zoals de gebruikerskaart */
+;(function(){var css=String.raw`
+html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact,html body .view-detail md-card-content > div[layout=row] > .msg-recipients,html body .view-detail md-card .hide-print md-list-item:has(md-icon.md-warn){background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34) !important;border-color:rgba(235,240,250,.14) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.14) !important}
+`;function add(){if(document.getElementById('pdb-darkbox'))return;var s=document.createElement('style');s.id='pdb-darkbox';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* pdb-mobile: telefoon/tablet: dichte achtergrond berichtweergave, werkbalk past, bovenbalk zonder datum */
+(function(){
+  var css = [
+    '@media (max-width:1279px){html body .view-detail{background:linear-gradient(180deg,#2b3039,#22262e)!important}}',
+    '@media (max-width:959px){html body md-toolbar.toolbar-main .md-toolbar-tools > .sg-date-group.show-gt-md,html body md-toolbar.toolbar-main .md-toolbar-tools > .sg-date-today.show-gt-md,html body md-toolbar.toolbar-main > .sg-date-group.show-gt-md,html body md-toolbar.toolbar-main > .sg-date-today.show-gt-md{display:none!important}}',
+    '@media (max-width:599px){',
+    'html body md-toolbar.toolbar-main{padding:0 4px!important}',
+    'html body md-toolbar.toolbar-main > .md-toolbar-tools{padding:0 4px!important;gap:4px!important}',
+    'html body md-toolbar.toolbar-main .md-button.md-icon-button{width:36px!important;height:36px!important;min-width:36px!important;margin:0!important;padding:0!important}',
+    'html body .view-detail md-card > md-card-actions{flex-wrap:wrap!important;justify-content:flex-end!important;row-gap:6px!important;height:auto!important;min-height:0!important;overflow:visible!important}',
+    'html body .view-detail md-card > md-card-actions .sg-icon-button,html body .view-detail md-card > md-card-actions .md-icon-button{width:34px!important;height:34px!important;margin:0 2px!important}',
+    '}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-mobile')) return; var s=document.createElement('style'); s.id='pdb-mobile'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-compose: venster nieuwe e-mail in glasstijl */
+(function(){
+  var E='html body md-dialog#mailEditor';
+  var glass='linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(22,26,34,.38)';
+  var tile='width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;margin:0 4px!important;border-radius:11px!important;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;border:1px solid rgba(235,240,250,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.22)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;transition:transform .15s,background .15s!important';
+  var T=E+' > form > md-toolbar';
+  var C=E+' md-dialog-content';
+  var css=[
+    E+'{border-radius:22px!important;overflow:hidden!important;border:1px solid rgba(235,240,250,.14)!important;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,0) 50%),rgba(40,44,54,.97)!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important}',
+    T+'{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03))!important;border-bottom:1px solid rgba(235,240,250,.12)!important;min-height:64px!important}',
+    T+' .md-icon-button,'+T+' .sg-icon-button{'+tile+'}',
+    T+' .md-icon-button:hover,'+T+' .sg-icon-button:hover{transform:translateY(-1px)!important;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08))!important}',
+    T+' .sg-icon-button[disabled]{opacity:.45!important}',
+    T+' md-icon{color:#f1f4f8!important}',
+    T+' sg-avatar-image{width:36px!important;height:36px!important;border-radius:50%!important;background:linear-gradient(160deg,#6b8fd0,#4a6fae 55%,#3d5a8f)!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.3)!important}',
+    T+' sg-avatar-image md-icon{color:#fff!important}',
+    T+' md-autocomplete,'+T+' md-autocomplete md-autocomplete-wrap{background:'+glass+'!important;border-radius:12px!important;box-shadow:none!important}',
+    T+' md-autocomplete{border:1px solid rgba(235,240,250,.16)!important}',
+    C+'{padding:14px 16px 6px!important;background:transparent!important}',
+    C+' md-chips .md-chips{border-radius:12px!important;border:1px solid rgba(235,240,250,.16)!important;background:'+glass+'!important;box-shadow:none!important;padding:4px 10px!important;min-height:40px!important}',
+    C+' md-chips .md-chips.md-focused{border-color:rgba(120,160,230,.7)!important;box-shadow:0 0 0 3px rgba(100,140,220,.18)!important}',
+    C+' md-input-container:not(.sg-mail-editor-content) .md-input{height:40px!important;border-radius:12px!important;border:1px solid rgba(235,240,250,.16)!important;background:'+glass+'!important;padding:0 12px!important}',
+    C+' md-input-container.md-input-focused:not(.sg-mail-editor-content) .md-input{border-color:rgba(120,160,230,.7)!important;box-shadow:0 0 0 3px rgba(100,140,220,.18)!important}',
+    C+' md-input-container:not(.sg-mail-editor-content) > label{padding-left:12px!important}',
+    C+' md-input-container.md-input-has-value:not(.sg-mail-editor-content) > label,'+C+' md-input-container.md-input-focused:not(.sg-mail-editor-content) > label{padding-left:4px!important;color:rgba(235,240,250,.7)!important}',
+    C+' .pseudo-input-label{color:rgba(235,240,250,.7)!important;font-size:12px!important;transform:none!important;margin:0 0 4px 4px!important}',
+    C+' .msg-header-buttons .sg-icon-button{min-width:46px!important;height:28px!important;line-height:26px!important;margin:4px 0!important;padding:0 10px!important;border-radius:14px!important;font-size:12px!important;font-weight:600!important;color:#e9eef6!important;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;border:1px solid rgba(235,240,250,.18)!important}',
+    C+' .msg-header-buttons .sg-icon-button:hover{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08))!important}',
+    E+' .ck.ck-editor__top .ck-toolbar{border-radius:12px 12px 0 0!important;border:1px solid rgba(235,240,250,.16)!important;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03))!important}',
+    E+' .ck.ck-editor__main > .ck-editor__editable{border-radius:0 0 12px 12px!important;border:1px solid rgba(235,240,250,.16)!important;border-top:0!important;background:rgba(22,26,34,.35)!important}',
+    E+' .ck.ck-editor__main > .ck-editor__editable.ck-focused{border-color:rgba(120,160,230,.55)!important;box-shadow:none!important}',
+    E+' md-dialog-actions{background:transparent!important;border-top:1px solid rgba(235,240,250,.10)!important}',
+    E+' md-dialog-actions .md-icon-button,'+E+' md-dialog-actions .sg-icon-button{'+tile+'}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-compose')) return; var s=document.createElement('style'); s.id='pdb-compose'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* PDB 2026-12-19: contactkaart - grotere foto, kleinere naam */
+;(function(){var css=String.raw`
+html body .view-detail md-card-content sg-avatar-image.md-avatar.md-tile-left{width:88px !important;height:88px !important;min-width:88px !important;flex:0 0 88px !important;margin:0 18px 0 2px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px rgba(107,143,208,.25),0 6px 18px rgba(0,0,0,.30) !important}
+html body .view-detail md-card-content sg-avatar-image.md-avatar.md-tile-left img{width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;border-radius:50% !important;object-fit:cover}
+html body .view-detail md-card-content sg-avatar-image.md-avatar.md-tile-left md-icon{font-size:46px !important;width:46px !important;height:46px !important;min-width:46px;min-height:46px;line-height:46px !important}
+html body .view-detail .sg-md-display-2--thin{font-size:26px !important;line-height:32px !important;font-weight:500 !important;letter-spacing:0 !important;color:#f4f6fa !important}
+html body .view-detail .sg-md-display-2-subheader--thin{font-size:14px !important;line-height:20px !important;margin-top:2px !important;color:#C9CFDA !important}
+@media (max-width:599px){html body .view-detail md-card-content sg-avatar-image.md-avatar.md-tile-left{width:64px !important;height:64px !important;min-width:64px !important;flex:0 0 64px !important}html body .view-detail .sg-md-display-2--thin{font-size:21px !important;line-height:26px !important}}
+`;function add(){if(document.getElementById('pdb-contact'))return;var s=document.createElement('style');s.id='pdb-contact';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* pdb-contactlayout: gegevens op de contactkaart in glazen kaders, in kolommen */
+(function(){
+  var V='html body .view-detail md-card-content > section.msg-body';
+  var bg='linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34)';
+  var css=[
+    V+'{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:12px!important;padding-top:14px!important;align-items:start!important}',
+    V+' > *{margin:0!important;padding:10px 14px 12px!important;border-radius:16px!important;background:'+bg+'!important;border:1px solid rgba(235,240,250,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.18)!important;min-width:0!important}',
+    V+' > * > .pseudo-input-label,'+V+' > .section .pseudo-input-label{display:block!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:rgba(235,240,250,.65)!important;margin:0 0 4px!important;position:static!important;transform:none!important}',
+    V+' .pseudo-input-field,'+V+' .pseudo-input-field span{color:#eef1f5!important;font-size:14px!important}',
+    V+' a{color:#a9c4f0!important;text-decoration:none!important}',
+    V+' a:hover{text-decoration:underline!important}',
+    V+' > .section .pseudo-input-container{padding:0!important;margin:0 0 6px!important}',
+    V+' md-list{padding:0!important;background:transparent!important}',
+    V+' md-list-item{min-height:40px!important;padding:0!important}',
+    V+' md-list-item sg-avatar-image{width:30px!important;height:30px!important;min-width:30px!important;border-radius:9px!important;background:linear-gradient(160deg,#6b8fd0,#4a6fae 55%,#3d5a8f)!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0 10px 0 0!important;box-shadow:none!important;flex:0 0 30px!important}',
+    V+' md-list-item sg-avatar-image md-icon{color:#fff!important;font-size:18px!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-contactlayout')) return; var s=document.createElement('style'); s.id='pdb-contactlayout'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-contacthead: foto en naam van een contact in een glazen kader */
+(function(){
+  var H='html body .view-detail md-card-content > header.msg-header:has(sg-avatar-image.md-avatar)';
+  var bg='linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34)';
+  var css=[
+    H+'{padding:14px 18px!important;border-radius:18px!important;background:'+bg+'!important;border:1px solid rgba(235,240,250,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.18)!important;align-items:center!important;margin:0 0 2px!important}',
+    H+' .msg-header-content{display:flex!important;flex-direction:column!important;justify-content:center!important}',
+    H+' .sg-md-display-2-subheader--thin:empty{display:none!important}',
+    H+' md-chips md-chips-wrap:not(:has(md-chip)){display:none!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-contacthead')) return; var s=document.createElement('style'); s.id='pdb-contacthead'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-dialogs: alle dialoogvensters (agenda: afspraak bekijken/bewerken, enz.) in glasstijl */
+(function(){
+  var D='html body md-dialog:not(#mailEditor)';
+  var glass='linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34)';
+  var tile='width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;margin:0 4px!important;border-radius:11px!important;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;border:1px solid rgba(235,240,250,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.22)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important';
+  var css=[
+    D+'{border-radius:22px!important;overflow:hidden!important;border:1px solid rgba(235,240,250,.14)!important;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,0) 50%),rgba(40,44,54,.97)!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important;color:#eef1f5!important}',
+    D+' md-toolbar{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03))!important;border-bottom:1px solid rgba(235,240,250,.12)!important;color:#f1f4f8!important}',
+    D+' md-toolbar .sg-icon-toolbar-bg{opacity:.06!important}',
+    D+' md-toolbar .md-icon-button:not(.ng-hide){'+tile+'}',
+    D+' md-toolbar .md-icon-button:hover{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08))!important}',
+    D+' md-toolbar md-icon{color:#f1f4f8!important}',
+    D+' md-dialog-content,'+D+' md-content,'+D+' form{background:transparent!important;color:#eef1f5!important}',
+    D+' md-card{background:'+glass+'!important;border:1px solid rgba(235,240,250,.14)!important;border-radius:16px!important;box-shadow:none!important;color:#eef1f5!important}',
+    D+' md-list-item > md-icon:first-child,'+D+' md-list-item .md-list-item-inner > md-icon:first-child{color:#a9c4f0!important}',
+    D+' .pseudo-input-label,'+D+' md-input-container label,'+D+' label{color:rgba(235,240,250,.7)!important}',
+    D+' .md-input,'+D+' md-select .md-select-value,'+D+' input,'+D+' textarea{color:#eef1f5!important;border-color:rgba(235,240,250,.22)!important}',
+    D+' md-radio-button .md-label,'+D+' md-checkbox .md-label,'+D+' .md-label{color:#eef1f5!important}',
+    D+' md-dialog-actions{background:transparent!important;border-top:1px solid rgba(235,240,250,.10)!important;padding:10px 14px!important;gap:8px!important}',
+    D+' md-dialog-actions .md-button:not(.md-icon-button){border-radius:12px!important;padding:0 16px!important;min-height:36px!important;line-height:36px!important;color:#eef1f5!important;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;border:1px solid rgba(235,240,250,.18)!important;text-transform:none!important;font-weight:600!important}',
+    D+' md-dialog-actions .md-button.md-warn{color:#ffb4b4!important}',
+    D+' md-dialog-actions .md-button.md-primary:not(.md-warn),'+D+' md-dialog-actions .md-button.md-accent{background:linear-gradient(160deg,#6b8fd0,#4a6fae)!important;border-color:rgba(160,190,240,.5)!important;color:#fff!important}',
+    D+' md-dialog-actions .md-button[disabled]{opacity:.45!important}',
+    D+' md-dialog-content.sg-has-form-sections{padding:12px 14px!important;background:transparent!important}',
+    D+' md-dialog-content .sg-form-section{background:'+glass+'!important;border:1px solid rgba(235,240,250,.14)!important;border-radius:16px!important;margin:0 0 12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;color:#eef1f5!important}',
+    D+' md-dialog-content .sg-form-section:last-child{margin-bottom:0!important}',
+    D+' .md-input,'+D+' md-select .md-select-value{border-bottom-color:rgba(235,240,250,.25)!important}',
+    D+' .md-input::placeholder{color:rgba(235,240,250,.5)!important}',
+    D+' md-select .md-select-value .md-select-icon,'+D+' .md-datepicker-triangle-button .md-datepicker-expand-triangle{color:rgba(235,240,250,.7)!important;border-top-color:rgba(235,240,250,.7)!important}',
+    D+' md-datepicker .md-datepicker-input-container{border-bottom-color:rgba(235,240,250,.25)!important}',
+    D+' md-datepicker .md-datepicker-button md-icon,'+D+' .md-datepicker-calendar-icon{color:#a9c4f0!important;fill:#a9c4f0!important}',
+    D+' md-radio-button .md-off{border-color:rgba(235,240,250,.6)!important}',
+    D+' md-checkbox .md-icon{border-color:rgba(235,240,250,.6)!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-dialogs')) return; var s=document.createElement('style'); s.id='pdb-dialogs'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-calcompact: afgeronde afspraakblokken; afspraakvenster en -editor compacter */
+(function(){
+  var D='html body md-dialog:not(#mailEditor)';
+  var C=D+' md-dialog-content';
+  var F=D+' md-dialog-content.sg-has-form-sections';
+  var css=[
+    'html body .sg-event{border-radius:10px!important;overflow:hidden!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 10px rgba(0,0,0,.22)!important}',
+    'html body .sg-calendar-list .sg-event{margin:3px 0!important}',
+    'html body .days .sg-event,html body .sg-calendar-day .sg-event{border-radius:7px!important}',
+    C+' > md-list{padding:6px 0!important}',
+    C+' md-list-item,'+C+' md-list-item .md-list-item-inner,'+C+' md-list-item .md-no-style{min-height:38px!important;height:auto!important}',
+    C+' md-list-item.md-3-line,'+C+' md-list-item.md-3-line .md-no-style{min-height:0!important;padding-top:4px!important;padding-bottom:4px!important}',
+    C+' md-list-item > md-icon:first-child{margin-top:7px!important;margin-bottom:7px!important;margin-right:20px!important}',
+    C+' md-list-item.md-3-line{align-items:center!important}',
+    C+' md-list-item.md-3-line > md-icon:first-child{margin-top:0!important;margin-bottom:0!important}',
+    C+' md-list-item:has(> p > a):not(:has(> p > a:not(:empty))){display:none!important}',
+    F+' .sg-form-section{padding:4px 14px 6px!important}',
+    F+' md-input-container{margin-top:10px!important;margin-bottom:2px!important}',
+    F+' md-input-container .md-errors-spacer{min-height:0!important}',
+    F+' md-radio-group md-radio-button,'+F+' md-checkbox{margin-top:6px!important;margin-bottom:6px!important}',
+    F+' .sg-form-section > *{margin-top:0!important}',
+    F+' .md-padding{padding-top:4px!important;padding-bottom:4px!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-calcompact')) return; var s=document.createElement('style'); s.id='pdb-calcompact'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-prefs: voorkeurenschermen in glasstijl (bovenbalk, tabs, kaart, daguitkiezer, opslaanknop) */
+(function(){
+  var css=[
+    'html body md-toolbar.toolbar-main.md-tall{min-height:68px!important;height:68px!important;max-height:68px!important;overflow:visible!important}',
+    'html body md-toolbar.toolbar-main.md-tall > .md-fab{top:74px!important;bottom:auto!important;right:24px!important;width:48px!important;height:48px!important;min-width:0!important;background:linear-gradient(160deg,#6b8fd0,#4a6fae)!important;border:1px solid rgba(160,190,240,.5)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 16px rgba(0,0,0,.3)!important;z-index:3!important}',
+    'html body md-toolbar.toolbar-main.md-tall > .md-fab[disabled]{opacity:.5!important}',
+    'html body md-tabs md-tabs-wrapper{background:transparent!important;border:0!important}',
+    'html body md-tabs md-tabs-canvas{height:44px!important}',
+    'html body md-tabs md-tab-item{border-radius:12px!important;margin:4px!important;padding:8px 18px!important;line-height:20px!important;height:36px!important;text-transform:none!important;font-weight:600!important;color:rgba(235,240,250,.75)!important;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;border:1px solid rgba(235,240,250,.12)!important}',
+    'html body md-tabs md-tab-item.md-active{color:#fff!important;background:linear-gradient(160deg,#6b8fd0,#4a6fae)!important;border-color:rgba(160,190,240,.5)!important}',
+    'html body md-tabs md-ink-bar{display:none!important}',
+    'html body md-tab-content > div > md-content.md-padding,html body [ui-view] > md-content.md-inline-form{margin:12px 16px 16px!important;padding:16px 20px!important;border-radius:18px!important;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34)!important;border:1px solid rgba(235,240,250,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.18)!important}',
+    'html body md-grid-tile.sg-icon-button.md-accent{border-radius:10px!important;background:linear-gradient(160deg,#6b8fd0,#4a6fae)!important;border:1px solid rgba(160,190,240,.5)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)!important}',
+    'html body md-grid-tile.sg-icon-button:not(.md-accent){border-radius:10px!important;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03))!important;border:1px solid rgba(235,240,250,.16)!important}',
+    'html body .pseudo-input-container > .pseudo-input-label{color:rgba(235,240,250,.7)!important}'
+  ].join('\n');
+  function mark(){
+    var tbs=document.querySelectorAll('md-toolbar:not(.toolbar-main)');
+    for(var i=0;i<tbs.length;i++){ if(tbs[i].querySelector(':scope > .sg-toolbar-group-1')) tbs[i].classList.add('toolbar-main'); }
+  }
+  function add(){
+    if(!document.getElementById('pdb-prefs')){ var s=document.createElement('style'); s.id='pdb-prefs'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+    mark();
+    if(window.MutationObserver && document.body){ var n=0; var mo=new MutationObserver(function(){ mark(); if(++n>400) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-prefsfields: invul- en keuzevelden in de voorkeuren als afgeronde glazen kaders */
+(function(){
+  var S=['html body md-tab-content md-content','html body [ui-view] > md-content'];
+  function q(x){ return S.map(function(s){return s+' '+x;}).join(','); }
+  var box='height:40px!important;border-radius:12px!important;border:1px solid rgba(235,240,250,.16)!important;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(22,26,34,.38)!important;padding:0 12px!important;box-sizing:border-box!important';
+  var css=[
+    q('md-input-container')+'{margin-top:22px!important;margin-bottom:6px!important}',
+    q('md-input-container > label:not(.md-no-float)')+'{transform:translate3d(2px,-4px,0) scale(.85)!important;bottom:100%!important;top:auto!important;transform-origin:left top!important;color:rgba(235,240,250,.7)!important}',
+    q('md-input-container .md-input')+','+q('md-input-container md-select .md-select-value')+'{'+box+';display:flex!important;align-items:center!important;color:#eef1f5!important}',
+    q('md-input-container md-select')+'{margin:0!important}',
+    q('md-input-container.md-input-focused .md-input')+','+q('md-select:focus .md-select-value')+'{border-color:rgba(120,160,230,.7)!important;box-shadow:0 0 0 3px rgba(100,140,220,.18)!important}',
+    q('md-input-container textarea.md-input')+'{height:auto!important;min-height:40px!important;padding:8px 12px!important}',
+    q('md-select .md-select-value .md-select-icon')+'{color:rgba(235,240,250,.7)!important}',
+    q('md-chips .md-chips')+'{border-radius:12px!important;border:1px solid rgba(235,240,250,.16)!important;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(22,26,34,.38)!important;box-shadow:none!important;padding:4px 10px!important}',
+    q('.md-errors-spacer')+'{min-height:0!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-prefsfields')) return; var s=document.createElement('style'); s.id='pdb-prefsfields'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-checks: vinkjes en keuzerondjes in glasstijl, overal */
+(function(){
+  var css=[
+    'html body md-checkbox .md-container{width:20px!important;height:20px!important}',
+    'html body md-checkbox .md-icon{width:20px!important;height:20px!important;border-radius:6px!important;border:1.5px solid rgba(235,240,250,.45)!important;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),rgba(22,26,34,.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important;transition:background .15s,border-color .15s!important}',
+    'html body md-checkbox:not(.md-checked):hover .md-icon{border-color:rgba(235,240,250,.7)!important}',
+    'html body md-checkbox.md-checked .md-icon{background:linear-gradient(160deg,#7d9fe0,#4a6fae)!important;border-color:rgba(170,200,245,.7)!important;box-shadow:0 0 0 3px rgba(100,140,220,.18),inset 0 1px 0 rgba(255,255,255,.25)!important}',
+    'html body md-checkbox.md-checked .md-icon:after{border-color:#fff!important;left:5.5px!important;top:1.5px!important}',
+    'html body md-checkbox[disabled] .md-icon{opacity:.5!important}',
+    'html body md-radio-button .md-off{border-color:rgba(235,240,250,.45)!important;border-width:1.5px!important;background:rgba(22,26,34,.35)!important}',
+    'html body md-radio-button.md-checked .md-off{border-color:rgba(170,200,245,.8)!important;box-shadow:0 0 0 3px rgba(100,140,220,.18)!important}',
+    'html body md-radio-button .md-on{background:linear-gradient(160deg,#7d9fe0,#4a6fae)!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-checks')) return; var s=document.createElement('style'); s.id='pdb-checks'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-categories: categorievelden in Voorkeuren (Adresboek/Agenda) + prullenbak-tegels + glazen knoppen */
+(function(){
+  var css = [
+"html body md-tab-content md-content md-list-item:has(> md-input-container){align-items:center!important;padding-right:16px!important;box-sizing:border-box!important}",
+"html body md-tab-content md-content md-list-item > md-input-container:not(:has(> label)){margin:6px 0!important;padding:0!important}",
+"html body md-tab-content md-content md-list-item > md-input-container .md-errors-spacer{display:none!important;min-height:0!important}",
+"html body md-tab-content md-content md-list-item > md-input-container ~ .md-button{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;margin:0 0 0 8px!important;border-radius:12px!important;background:rgba(235,240,250,.06)!important;border:1px solid rgba(235,240,250,.16)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-shadow:none!important}",
+"html body md-tab-content md-content md-list-item > md-input-container ~ .md-button md-icon{font-size:0!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;line-height:20px!important;color:rgba(235,240,250,.72)!important;background:none!important;margin:0!important}",
+"html body md-tab-content md-content md-list-item > md-input-container ~ .md-button md-icon::before{content:'delete_outline';font-family:'Material Icons';font-size:20px;line-height:20px;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}",
+"html body md-tab-content md-content md-list-item > md-input-container ~ .md-button:hover{background:rgba(220,90,90,.18)!important;border-color:rgba(230,110,110,.5)!important}",
+"html body md-tab-content md-content md-list-item > md-input-container ~ .md-button:hover md-icon{color:#f2a6a6!important}",
+"html body md-tab-content md-content .md-button:not(.md-icon-button):not(.sg-icon-button):not(.md-fab){border-radius:12px!important;padding:0 16px!important;background:rgba(235,240,250,.07)!important;border:1px solid rgba(235,240,250,.16)!important;text-transform:none!important;font-weight:500!important;color:#e8ecf4!important}",
+"html body md-tab-content md-content .md-button:not(.md-icon-button):not(.sg-icon-button):not(.md-fab):hover{background:rgba(100,140,220,.22)!important;border-color:rgba(125,159,224,.5)!important}"
+  ].join("\n");
+  function add(){ if(document.getElementById('pdb-categories')) return; var s=document.createElement('style'); s.id='pdb-categories'; s.textContent=css; document.head.appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
