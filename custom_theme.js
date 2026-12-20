@@ -798,3 +798,14 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   function add(){ if(document.getElementById('pdb-carddark')) return; var s=document.createElement('style'); s.id='pdb-carddark'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
+
+/* pdb-rcptcenter: adressen (Aan/Cc/Bcc) verticaal gecentreerd in hun kader bij bericht lezen */
+(function(){
+  var css=[
+    'html:root body .view-detail .msg-recipients md-chips.sg-readonly .md-chips{display:flex!important;flex-wrap:wrap!important;align-items:center!important;align-content:center!important;padding:5px 6px!important;min-height:38px!important;box-sizing:border-box!important}',
+    'html:root body .view-detail .msg-recipients md-chips.sg-readonly md-chip{margin:2px 4px 2px 0!important;float:none!important;display:inline-flex!important;align-items:center!important;height:26px!important;line-height:26px!important}',
+    'html:root body .view-detail .msg-recipients md-chips.sg-readonly md-chip .md-chip-content{line-height:26px!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-rcptcenter')) return; var s=document.createElement('style'); s.id='pdb-rcptcenter'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
