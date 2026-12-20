@@ -1,6 +1,11 @@
-/* pdb-themeswitch (boot): kies het thema per browser.
+/*
  * SOGo "Liquid Glass" theme - https://github.com/MadPatrick/ns8-sogo-liquid-glass
- * Zet window.PDB_THEME ('dark'|'light'|'original') en class pdb-dark/pdb-light/pdb-original op <html>. */
+ *
+ * pdb-themeswitch (boot): pick the theme per browser.
+ * localStorage 'pdb-theme' = 'dark' | 'light' | 'original' | 'auto' (follows the device); no choice: PDB_DEFAULT_THEME.
+ * Sets window.PDB_THEME ('dark'|'light'|'original') and class pdb-dark/pdb-light/pdb-original on <html>,
+ * and window.PDB_T(key) for the few texts the theme adds itself (English, Dutch).
+ */
 var PDB_DEFAULT_THEME='light';
 (function(){
   var D=(['dark','light','original','auto'].indexOf(PDB_DEFAULT_THEME) < 0) ? 'light' : PDB_DEFAULT_THEME;
@@ -14,23 +19,34 @@ var PDB_DEFAULT_THEME='light';
     try { if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) v = 'light'; } catch(e) {}
   }
   window.PDB_THEME = v;
+  var L10N = {
+    en: { theme:'Theme', original:'Original Theme', auto:'Automatic (follow device)',
+          dirty:'Unsaved changes in the preferences will be lost. Continue?', nostore:'The theme choice could not be saved in this browser.',
+          newtab:'Open in new tab', save:'Save', close:'Close', loading:'Loading preview…', failed:'The preview could not be loaded. Use Save.' },
+    nl: { theme:'Thema', original:'Original Theme', auto:'Automatisch (volgt apparaat)',
+          dirty:'Niet-opgeslagen wijzigingen in de voorkeuren gaan verloren. Doorgaan?', nostore:'De themakeuze kon niet worden opgeslagen in deze browser.',
+          newtab:'Openen in nieuw tabblad', save:'Opslaan', close:'Sluiten', loading:'Voorbeeld laden…', failed:'Het voorbeeld kon niet worden geladen. Gebruik Opslaan.' }
+  };
+  var lang = 'en';
+  try { lang = ((document.documentElement.getAttribute('lang') || navigator.language || 'en') + '').toLowerCase().slice(0,2); } catch(e) {}
+  var dict = L10N[lang] || L10N.en;
+  window.PDB_T = function(k){ return dict[k] || L10N.en[k] || k; };
   try { document.documentElement.classList.add('pdb-' + v); } catch(e) {}
 })();
 /*
- * SOGo "Liquid Glass" (donker) - https://github.com/MadPatrick/ns8-sogo-liquid-glass
- * Gebaseerd op de Liquid Glass-thema van Spotweb (dark): donkerblauw kleurveld
- * met zachte gekleurde vlekken, panelen van rookglas met blur, lichte tekst.
+ * Main block: glass base theme.
+ * Soft colour field with blurred colour spots, smoked-glass panels, light text.
  *
- * 1. Zet het voorgecompileerde (groene) css/theme-default.css uit, zodat het
- *    runtime-thema hieronder overal geldt.
- * 2. Definieert donkere paletten voor Angular Material.
- * 3. Voegt glass-CSS toe aan het einde van <head>.
+ * 1. Removes the precompiled (green) css/theme-default.css so that the
+ *    runtime theme below applies everywhere.
+ * 2. Defines the Angular Material palettes (dark, or light when PDB_THEME is light).
+ * 3. Appends the glass CSS to <head>.
  */
 (function() {
   'use strict';
   if (window.PDB_THEME === 'original') return;
 
-  // --- 1. voorgecompileerd standaardthema uitzetten -----------------------
+  // --- 1. switch off the precompiled default theme --------------------------
   var links = document.querySelectorAll('link[href*="css/theme-default.css"]');
   for (var i = 0; i < links.length; i++) { links[i].parentNode.removeChild(links[i]); }
 
@@ -53,7 +69,7 @@ var PDB_DEFAULT_THEME='light';
     '  --lg-btn:linear-gradient(180deg,#424B5C 0%,#262C38 100%);',
     '}',
 
-    /* kleurveld */
+    /* colour field */
     'html{background:',
     '  radial-gradient(1100px 620px at 6% -10%,rgba(148,163,184,0.38),transparent 62%),',
     '  radial-gradient(900px 600px at 100% 0%,rgba(120,128,145,0.34),transparent 60%),',
@@ -66,12 +82,12 @@ var PDB_DEFAULT_THEME='light';
     '  radial-gradient(28vmax 28vmax at 75% 40%,rgba(125,133,150,0.22),transparent 70%),',
     '  radial-gradient(30vmax 30vmax at 50% 80%,rgba(140,150,165,0.18),transparent 70%);}',
 
-    /* grote vlakken doorzichtig, zodat het kleurveld zichtbaar is */
+    /* large areas transparent so the colour field shows through */
     'main.view, main.view.md-bg, [ui-view] > md-content, md-content, .md-virtual-repeat-container,',
     '.md-virtual-repeat-scroller, .md-virtual-repeat-offsetter, section[ui-view], .view-detail > md-content',
     '{background-color:transparent !important;}',
 
-    /* zijbalk */
+    /* sidebar */
     'md-sidenav.md-sidenav-left{background:var(--lg-pane) !important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);',
     '  border-right:1px solid var(--lg-border);box-shadow:none !important;}',
     'md-sidenav.md-sidenav-left > md-toolbar{background:var(--lg-sheen),rgba(78,84,98,0.35) !important;color:var(--lg-text) !important;',
@@ -84,13 +100,13 @@ var PDB_DEFAULT_THEME='light';
     '  background:var(--lg-selected) !important;color:var(--lg-text) !important;border-radius:12px;}',
     'md-sidenav md-divider{border-color:var(--lg-divider) !important;}',
 
-    /* bovenste balk (datum, navigatie) */
+    /* top bar (date, navigation) */
     'md-toolbar.toolbar-main{background:var(--lg-topbar) !important;color:var(--lg-text) !important;',
     '  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-bottom:1px solid var(--lg-border);box-shadow:none !important;}',
     'md-toolbar.toolbar-main md-icon, md-toolbar.toolbar-main .md-button{color:var(--lg-text-2) !important;}',
     'md-toolbar.toolbar-main .sg-date-today{color:var(--lg-text) !important;opacity:.9;}',
 
-    /* berichtenlijst */
+    /* message list */
     '.view-list{background:var(--lg-list) !important;-webkit-backdrop-filter:var(--lg-blur-soft);backdrop-filter:var(--lg-blur-soft);',
     '  border-right:1px solid var(--lg-border);}',
     '.view-list md-toolbar, .view-detail md-toolbar{background:rgba(78,84,98,0.30) !important;color:var(--lg-text) !important;',
@@ -108,7 +124,7 @@ var PDB_DEFAULT_THEME='light';
     '.view-list md-list-item md-icon{color:var(--lg-muted) !important;}',
     '.view-list md-list-item sg-avatar-image md-icon{color:var(--lg-accent) !important;}',
 
-    /* berichtweergave */
+    /* message view */
     '.view-detail{background:transparent !important;}',
     '.view-detail md-card, md-card{background:var(--lg-sheen),var(--lg-surface) !important;color:var(--lg-text) !important;',
     '  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid var(--lg-border);',
@@ -116,13 +132,13 @@ var PDB_DEFAULT_THEME='light';
     'md-card md-card-actions, md-card md-card-content{background:transparent !important;}',
     'md-card .msg-date, md-card .md-caption, md-card .msg-recipients{color:var(--lg-muted) !important;}',
     'md-card a{color:#8DB8FF;}',
-    /* HTML-mail zelf houden we licht: veel mails gaan uit van een witte achtergrond */
+    /* keep HTML mail bodies light: many messages assume a white background */
     '.msg-body .sg-mail-part{background:#FFFFFF;color:#111827;border-radius:14px;padding:12px;}',
     '.msg-body .sg-mail-part a{color:#1d4fb8;}',
     'md-whiteframe, .md-whiteframe-z1, .md-whiteframe-z2{box-shadow:none !important;}',
     'md-card md-whiteframe{background:rgba(255,183,77,0.08) !important;border:1px solid rgba(255,183,77,0.25);border-radius:12px;}',
 
-    /* menu\'s, dialogen, keuzelijsten, tooltips */
+    /* menus, dialogs, selects, tooltips */
     'md-menu-content, .md-select-menu-container md-select-menu, md-select-menu md-content, md-dialog, md-dialog md-dialog-content,',
     '.md-autocomplete-suggestions-container, md-bottom-sheet, md-toast .md-toast-content, md-datepicker .md-datepicker-calendar-pane',
     '{background:var(--lg-surface-solid) !important;color:var(--lg-text) !important;}',
@@ -135,7 +151,7 @@ var PDB_DEFAULT_THEME='light';
     '{background:var(--lg-hover) !important;}',
     '.md-tooltip, md-tooltip .md-content{background:rgba(44,48,58,0.96) !important;color:var(--lg-text) !important;}',
 
-    /* invoervelden */
+    /* input fields */
     'md-input-container label, md-input-container .md-placeholder{color:var(--lg-muted) !important;}',
     'md-input-container .md-input, input, textarea, md-select .md-select-value{color:var(--lg-text) !important;border-color:var(--lg-border) !important;}',
     'md-input-container.md-input-focused .md-input{border-color:var(--lg-brand) !important;}',
@@ -143,14 +159,14 @@ var PDB_DEFAULT_THEME='light';
     '  -webkit-text-fill-color:var(--lg-text) !important;-webkit-box-shadow:0 0 0 1000px rgba(52,57,68,1) inset !important;',
     '  caret-color:var(--lg-text);transition:background-color 9999s;}',
 
-    /* knoppen: grafiet glas zoals Spotweb */
+    /* buttons: graphite glass */
     '.md-button.md-fab, .md-button.md-raised.md-accent, .md-button.md-raised.md-primary{background:var(--lg-btn) !important;',
     '  color:#FFFFFF !important;border:1px solid var(--lg-edge);box-shadow:0 4px 16px rgba(0,0,0,0.45) !important;}',
     '.md-button.md-fab md-icon{color:#FFFFFF !important;}',
     '.md-button.md-fab:hover{filter:brightness(1.15);}',
     '.md-button.md-accent:not(.md-raised):not(.md-fab){color:#8DB8FF !important;}',
 
-    /* inlogpagina */
+    /* login page */
     '[ui-view=login], [ui-view=login] > md-content{background:transparent !important;}',
     '#loginContent{background:var(--lg-sheen),var(--lg-surface) !important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);',
     '  border:1px solid var(--lg-border);border-top-color:var(--lg-edge);border-radius:28px;overflow:hidden;',
@@ -164,7 +180,7 @@ var PDB_DEFAULT_THEME='light';
     '#loginContent md-switch.md-checked .md-thumb{background-color:var(--lg-brand) !important;}',
     '.motd{color:var(--lg-text-2) !important;border-color:var(--lg-border) !important;}',
 
-    /* overig */
+    /* other */
     'md-divider{border-top-color:var(--lg-divider) !important;}',
     '.md-subheader, .md-subheader .md-subheader-inner{background:transparent !important;color:var(--lg-muted) !important;}',
     'md-progress-linear .md-container{background-color:rgba(210,218,230,0.15) !important;}',
@@ -178,21 +194,21 @@ var PDB_DEFAULT_THEME='light';
   style.appendChild(document.createTextNode(css));
   document.head.appendChild(style);
 
-  // --- 2. paletten ----------------------------------------------------------
+  // --- 2. palettes ----------------------------------------------------------
   angular.module('SOGo.Common')
     .config(configure);
 
   configure.$inject = ['$mdThemingProvider'];
   function configure($mdThemingProvider) {
 
-    // Achtergrond: donker navy (Spotweb dark), lichter naar 50
+    // Background: dark slate, lighter towards 50
     var bg = $mdThemingProvider.extendPalette('grey', {
       '50':   '4a505c',
       '100':  '424752',
-      '200':  '343842',   // rechterpaneel, menu's
-      '300':  '2b2e36',   // zijbalk
+      '200':  '343842',   // right pane, menus
+      '300':  '2b2e36',   // sidebar
       '400':  '30343c',
-      '500':  '9aa3b2',   // gedempte tekst ("geen bericht geselecteerd")
+      '500':  '9aa3b2',   // muted text ("no message selected")
       '600':  '292c33',
       '700':  '25282e',
       '800':  '23262c',
@@ -201,27 +217,27 @@ var PDB_DEFAULT_THEME='light';
       'A200': '2e3139',
       'A400': '24272d',
       'A700': '1b1e24',
-      '1000': '646c7c',   // bezette tijden in de agenda
+      '1000': '646c7c',   // busy times in the calendar
       'contrastDefaultColor': 'light'
     });
     $mdThemingProvider.definePalette('lg-bg', bg);
 
-    // Primair: donker glasblauw voor werkbalken
+    // Primary: dark glass blue for toolbars
     var primary = $mdThemingProvider.extendPalette('blue-grey', {
-      '100':  '343842',   // draadweergave
+      '100':  '343842',   // thread view
       '200':  '3e434e',
-      '300':  '56627a',   // afspraken in de deelnemerseditor
+      '300':  '56627a',   // events in the attendees editor
       '400':  '3a3f4a',
       '500':  '40454f',
       '600':  '30343c',
-      '700':  'b4bccb',   // uren in de agenda
+      '700':  'b4bccb',   // hours in the calendar
       'A700': '2f7cf6',
       'contrastDefaultColor': 'light',
       'contrastDarkColors': ['700']
     });
     $mdThemingProvider.definePalette('lg-primary', primary);
 
-    // Accent: Spotweb-merkblauw
+    // Accent: brand blue
     var accent = $mdThemingProvider.extendPalette('blue', {
       '100':  '8db8ff',
       '200':  '6ea8fe',
@@ -239,7 +255,7 @@ var PDB_DEFAULT_THEME='light';
     });
     $mdThemingProvider.definePalette('lg-accent', accent);
 
-    // Light-variant: lichte achtergrond (Spotweb Liquid Glass light), zelfde accenten
+    // Light variant: light background, same accents
     if (window.PDB_THEME === 'light') {
       $mdThemingProvider.definePalette('lg-bg-light', $mdThemingProvider.extendPalette('grey', {
         '50': 'f4f7fc', '100': 'eef2f9', '200': 'e6ecf6', '300': 'dde5f1', '400': 'd3dcea',
@@ -292,7 +308,7 @@ var PDB_DEFAULT_THEME='light';
   }
 })();
 
-/* PDB aanvulling 2026-12-19: agenda, editor en kleine restpunten (in browser getest) */
+/* pdb-fix: calendar grid, CKEditor and small leftovers */
 ;(function(){var css=String.raw`
 html body .clickableHourCell,html body .clickableHourCell.outOfDay{background-color:transparent !important}
 html body .clickableHourCell.outOfDay{background-color:rgba(0,0,0,.22) !important}
@@ -312,7 +328,7 @@ html body .sg-md-caption.md-fg.md-primary{color:#8d97ab !important}
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-fix'))return;var s=document.createElement('style');s.id='pdb-fix';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* PDB 2026-12-19: duidelijk verschil gelezen / ongelezen in de berichtenlijst */
+/* pdb-unread: clear difference between read and unread messages in the list */
 ;(function(){var css=String.raw`
 html body .view-list .sg-message-list-item .sg-md-subhead,html body .view-list .sg-message-list-item .sg-md-body,html body .view-list .sg-message-list-item .sg-tile-date{font-weight:400 !important;color:#AEB6C4 !important}
 html body .view-list .sg-message-list-item.unread .sg-md-subhead,html body .view-list .sg-message-list-item.unread .sg-md-body,html body .view-list .unread .sg-md-subhead,html body .view-list .unread .sg-md-body{font-weight:700 !important;color:#FFFFFF !important}
@@ -321,7 +337,7 @@ html body .view-list .sg-message-list-item.unread,html body .view-list md-list-i
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-unread'))return;var s=document.createElement('style');s.id='pdb-unread';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* PDB 2026-12-19: berichtweergave lichter, bijlagen als licht glas, adres-chips leesbaar */
+/* pdb-mailview: lighter message view, attachments as light glass, readable address chips */
 ;(function(){var css=String.raw`
 html body .view-detail md-card{background:linear-gradient(155deg,rgba(235,240,248,0.16) 0%,rgba(235,240,248,0.05) 35%,rgba(235,240,248,0) 60%),rgba(130,137,152,0.62) !important}
 html body .msg-body .sg-mail-part{background:transparent !important;color:#EEF3FF !important;padding:0 !important;border-radius:0 !important}
@@ -338,7 +354,7 @@ html body .view-detail md-chip md-icon{color:#C9CFDA !important}
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-mailview'))return;var s=document.createElement('style');s.id='pdb-mailview';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* PDB bovenbalk 2026-12-19: grafische iconknoppen en datumtegel (in browser getest) */
+/* pdb-top: graphic icon buttons and date tile in the top bar */
 ;(function(){var css=String.raw`
 html body md-toolbar.toolbar-main{min-height:68px !important;height:68px !important;padding:0 10px !important}
 html body md-toolbar.toolbar-main .md-toolbar-tools{height:68px !important;max-height:68px !important;gap:10px}
@@ -368,7 +384,7 @@ html body md-toolbar.toolbar-main .sg-date-group .sg-day{grid-column:1 / -1}
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-top'))return;var s=document.createElement('style');s.id='pdb-top';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* PDB gebruikersblok 2026-12-19: avatarbadge, glazen kaart, tandwielknop, quotabalk (in browser getest) */
+/* pdb-user: user block with avatar badge, glass card, settings button, quota bar */
 ;(function(){var css=String.raw`
 html body md-sidenav.md-sidenav-left > md-toolbar.md-tall{margin:10px 10px 6px !important;border-radius:16px !important;min-height:0 !important;height:auto !important;padding:14px 12px !important;display:flex !important;flex-direction:row !important;align-items:center !important;gap:12px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.035)) !important;border:1px solid rgba(235,240,250,.16) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.22) !important}
 html body md-sidenav.md-sidenav-left > md-toolbar.md-tall sg-avatar-image{flex:0 0 52px !important;width:52px !important;height:52px !important;margin:0 !important;border-radius:50% !important;position:relative;background:linear-gradient(150deg,#6b8fd0 0%,#4a6fae 55%,#3d5a8f 100%) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px rgba(107,143,208,.22),0 6px 16px rgba(74,111,174,.45) !important;display:flex !important;align-items:center;justify-content:center;overflow:hidden}
@@ -390,14 +406,14 @@ html body md-sidenav.md-sidenav-left md-progress-linear .md-bar{height:6px !impo
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-user'))return;var s=document.createElement('style');s.id='pdb-user';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* PDB 2026-12-19: gebruikerskaart binnen de zijbalk houden (geen overlap rechts) */
+/* pdb-userfix: keep the user card inside the sidebar (no overflow on the right) */
 ;(function(){var css=String.raw`
 html body md-sidenav.md-sidenav-left{overflow-x:hidden !important}
 html body md-sidenav.md-sidenav-left > md-toolbar.md-tall{box-sizing:border-box !important;width:auto !important;max-width:calc(100% - 20px) !important;align-self:stretch !important;flex:0 0 auto !important}
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-userfix'))return;var s=document.createElement('style');s.id='pdb-userfix';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* PDB berichtwerkbalk 2026-12-19: glazen actieknoppen, avatarbadge afzender, meldingen als glazen balk (in browser getest) */
+/* pdb-mv: message toolbar with glass action buttons, sender avatar badge, notices as glass bars */
 ;(function(){var css=String.raw`
 html body .view-detail md-card > md-card-actions .sg-icon-button,html body .view-detail md-card > md-card-actions .md-icon-button{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;padding:0 !important;margin:0 3px !important;border-radius:11px !important;display:inline-flex !important;align-items:center;justify-content:center;line-height:1 !important;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04)) !important;border:1px solid rgba(235,240,250,.18) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 10px rgba(0,0,0,.18) !important;transition:transform .15s ease,background .15s ease !important}
 html body .view-detail md-card > md-card-actions .sg-icon-button:hover,html body .view-detail md-card > md-card-actions .md-icon-button:hover{transform:translateY(-1px);background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08)) !important}
@@ -414,7 +430,7 @@ html body .view-detail md-card md-list-item:has(md-icon.md-warn) md-icon:not(.md
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-mv'))return;var s=document.createElement('style');s.id='pdb-mv';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* PDB 2026-12-19: afzender en ontvangers in gelijke afgeronde kaders, e-mailadressen op dezelfde hoogte */
+/* pdb-from: sender and recipients in equal rounded boxes, addresses aligned */
 ;(function(){var css=String.raw`
 html body .view-detail md-card-content > div[layout=row]{align-items:stretch !important;gap:12px;padding:0 14px 8px !important;box-sizing:border-box}
 html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact,html body .view-detail md-card-content > div[layout=row] > .msg-recipients{flex:1 1 calc(50% - 6px) !important;max-width:calc(50% - 6px) !important;box-sizing:border-box;margin:0 !important;padding:10px 14px !important;border-radius:14px !important;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04)) !important;border:1px solid rgba(235,240,250,.16) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;min-height:68px;display:flex !important;flex-direction:column;justify-content:center}
@@ -432,7 +448,7 @@ html body .view-detail .msg-recipients md-chip{margin:0 6px 4px 0 !important;hei
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-from'))return;var s=document.createElement('style');s.id='pdb-from';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* PDB 2026-12-19: inlogpagina - iconen als blauwe tegels, opvallendere switch, info-knop als glazen tegel */
+/* pdb-login: login page icons as blue tiles, clearer switch, info button as glass tile */
 ;(function(){var css=String.raw`
 html body #loginContent md-input-container > md-icon:not(#password-visibility-icon),html body #loginContent .sg-login-content div[layout=row] > md-icon{width:30px !important;height:30px !important;min-width:30px !important;min-height:30px !important;border-radius:9px !important;display:inline-flex !important;align-items:center;justify-content:center;font-size:18px !important;line-height:30px !important;color:#fff !important;background:linear-gradient(150deg,#6b8fd0 0%,#4a6fae 55%,#3d5a8f 100%) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 3px 10px rgba(74,111,174,.40) !important}
 html body #loginContent md-input-container > md-icon:not(#password-visibility-icon){left:-2px !important;margin-top:-3px !important}
@@ -451,7 +467,7 @@ html body #loginContent .md-icon-button:not(.md-fab) md-icon{color:#e6ebf2 !impo
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-login'))return;var s=document.createElement('style');s.id='pdb-login';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* PDB 2026-12-19: inlogvelden als afgeronde glazen kaders (zoals Spotweb) */
+/* pdb-loginfields: login fields as rounded glass boxes */
 ;(function(){var css=String.raw`
 html body #loginContent md-input-container .md-input,html body #loginContent md-input-container input{height:38px !important;line-height:36px !important;padding:0 12px !important;box-sizing:border-box !important;border:1px solid rgba(225,230,238,.22) !important;border-radius:12px !important;background:rgba(255,255,255,.06) !important;color:#f4f6fa !important;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease}
 html body #loginContent md-input-container .md-input:hover{border-color:rgba(225,230,238,.38) !important}
@@ -467,7 +483,7 @@ html body #loginContent md-select .md-select-value .md-select-icon{color:#C9CFDA
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-loginfields'))return;var s=document.createElement('style');s.id='pdb-loginfields';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* pdb-loginfields2: labels boven de afgeronde invulvelden op de inlogpagina */
+/* pdb-loginfields2: labels above the rounded login fields */
 (function(){
   var css = [
     'html body form[name=loginForm] md-input-container.md-icon-left{margin-top:26px!important}',
@@ -484,7 +500,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-logincompact: inlogpagina compacter, switch tussen info- en pijlknop */
+/* pdb-logincompact: more compact login page, switch between info and arrow button */
 (function(){
   var F = 'html body form[name=loginForm]';
   var css = [
@@ -501,13 +517,13 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* PDB 2026-12-19: kaders in de berichtweergave (afzender, Aan, meldingen) donkerder, zoals de gebruikerskaart */
+/* pdb-darkbox: darker boxes in the message view (sender, To, notices), like the user card */
 ;(function(){var css=String.raw`
 html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact,html body .view-detail md-card-content > div[layout=row] > .msg-recipients,html body .view-detail md-card .hide-print md-list-item:has(md-icon.md-warn){background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34) !important;border-color:rgba(235,240,250,.14) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.14) !important}
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-darkbox'))return;var s=document.createElement('style');s.id='pdb-darkbox';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* pdb-mobile: telefoon/tablet: dichte achtergrond berichtweergave, werkbalk past, bovenbalk zonder datum */
+/* pdb-mobile: phone/tablet: opaque message view, wrapping toolbar, top bar without date */
 (function(){
   var css = [
     '@media (max-width:1279px){html body .view-detail{background:linear-gradient(180deg,#2b3039,#22262e)!important}}',
@@ -524,7 +540,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-compose: venster nieuwe e-mail in glasstijl */
+/* pdb-compose: compose window in glass style */
 (function(){
   var E='html body md-dialog#mailEditor';
   var glass='linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(22,26,34,.38)';
@@ -562,7 +578,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* PDB 2026-12-19: contactkaart - grotere foto, kleinere naam */
+/* pdb-contact: contact card with larger photo, smaller name */
 ;(function(){var css=String.raw`
 html body .view-detail md-card-content sg-avatar-image.md-avatar.md-tile-left{width:88px !important;height:88px !important;min-width:88px !important;flex:0 0 88px !important;margin:0 18px 0 2px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px rgba(107,143,208,.25),0 6px 18px rgba(0,0,0,.30) !important}
 html body .view-detail md-card-content sg-avatar-image.md-avatar.md-tile-left img{width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;border-radius:50% !important;object-fit:cover}
@@ -573,7 +589,7 @@ html body .view-detail .sg-md-display-2-subheader--thin{font-size:14px !importan
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-contact'))return;var s=document.createElement('style');s.id='pdb-contact';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
-/* pdb-contactlayout: gegevens op de contactkaart in glazen kaders, in kolommen */
+/* pdb-contactlayout: contact details in glass boxes, in columns */
 (function(){
   var V='html body .view-detail md-card-content > section.msg-body';
   var bg='linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34)';
@@ -594,7 +610,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-contacthead: foto en naam van een contact in een glazen kader */
+/* pdb-contacthead: contact photo and name in a glass box */
 (function(){
   var H='html body .view-detail md-card-content > header.msg-header:has(sg-avatar-image.md-avatar)';
   var bg='linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34)';
@@ -608,7 +624,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-dialogs: alle dialoogvensters (agenda: afspraak bekijken/bewerken, enz.) in glasstijl */
+/* pdb-dialogs: all dialogs (calendar: view/edit appointment, etc.) in glass style */
 (function(){
   var D='html body md-dialog:not(#mailEditor)';
   var glass='linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34)';
@@ -646,7 +662,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-calcompact: afgeronde afspraakblokken; afspraakvenster en -editor compacter */
+/* pdb-calcompact: rounded events; more compact appointment view and editor */
 (function(){
   var D='html body md-dialog:not(#mailEditor)';
   var C=D+' md-dialog-content';
@@ -673,7 +689,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-prefs: voorkeurenschermen in glasstijl (bovenbalk, tabs, kaart, daguitkiezer, opslaanknop) */
+/* pdb-prefs: preferences in glass style (top bar, tabs, card, day picker, save button) */
 (function(){
   var css=[
     'html body md-toolbar.toolbar-main.md-tall{min-height:68px!important;height:68px!important;max-height:68px!important;overflow:visible!important}',
@@ -701,7 +717,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-prefsfields: invul- en keuzevelden in de voorkeuren als afgeronde glazen kaders */
+/* pdb-prefsfields: input and select fields in preferences as rounded glass boxes */
 (function(){
   var S=['html body md-tab-content md-content','html body [ui-view] > md-content'];
   function q(x){ return S.map(function(s){return s+' '+x;}).join(','); }
@@ -721,7 +737,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-checks: vinkjes en keuzerondjes in glasstijl, overal */
+/* pdb-checks: checkboxes and radio buttons in glass style, everywhere */
 (function(){
   var css=[
     'html body md-checkbox .md-container{width:20px!important;height:20px!important}',
@@ -738,7 +754,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-categories: categorievelden in Voorkeuren (Adresboek/Agenda) + prullenbak-tegels + glazen knoppen */
+/* pdb-categories: category fields in preferences (contacts/calendar), trash tiles, glass buttons */
 (function(){
   var css = [
 "html body md-tab-content md-content md-list-item:has(> md-input-container){align-items:center!important;padding-right:16px!important;box-sizing:border-box!important}",
@@ -756,8 +772,8 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-fieldsall: overal dezelfde afgeronde glazen invulvelden (dialogen, contact bewerken, zijbalk, zoekbalk),
-   tijd-/datumkiezer, schuifjes, datumkalender, prullenbak-tegels, mapvinkjes hersteld */
+/* pdb-fieldsall: the same rounded glass input fields everywhere (dialogs, contact editor, sidebar, search bar),
+   time/date pickers, sliders, date picker popup, trash tiles, folder toggles fixed */
 (function(){
   var S=['html body md-dialog:not(:has(#mailEditor)):not(:has(.sg-mail-editor))','html body .view-detail md-card','html body md-sidenav'];
   function q(x){ return S.map(function(s){return s+' '+x;}).join(','); }
@@ -767,11 +783,11 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   var B='html body .md-button:has(> md-icon[aria-label="remove_circle"])';
   var P='html body .md-datepicker-calendar-pane';
   var css=[
-    /* mapboom: uitklap-knop van mappen is geen vinkje */
+    /* folder tree: the expand toggle is not a checkbox */
     'html body md-checkbox.sg-folder .md-container{width:18px!important;height:18px!important}',
     'html body md-checkbox.sg-folder .md-icon, html body md-checkbox.sg-folder.md-checked .md-icon{background:none!important;border:0!important;box-shadow:none!important}',
     'html body md-checkbox.sg-folder .md-icon::after{border-color:transparent!important}',
-    /* invulvelden */
+    /* input fields */
     q('md-input-container:not(.md-icon-left)')+'{margin-top:20px!important;margin-bottom:6px!important}',
     q('md-input-container > label:not(.md-no-float)')+'{transform:translate3d(2px,-4px,0) scale(.85)!important;bottom:100%!important;top:auto!important;transform-origin:left top!important;color:rgba(235,240,250,.7)!important}',
     q('md-input-container .md-input')+','+q('md-select .md-select-value')+'{'+box+';display:flex!important;align-items:center!important;color:#eef1f5!important;border-bottom-width:1px!important}',
@@ -780,15 +796,15 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     q('md-select .md-select-value .md-select-icon')+'{color:rgba(235,240,250,.7)!important}',
     q('md-chips .md-chips')+'{'+glass+';box-shadow:none!important;padding:4px 10px!important;min-height:40px!important}',
     q('.md-errors-spacer')+'{min-height:0!important}',
-    /* datum- en tijdkiezer */
+    /* date and time pickers */
     q('md-datepicker .md-datepicker-input-container')+','+q('sg-timepicker .sg-timepicker-input-container')+'{'+glass+';height:40px!important;display:inline-flex!important;align-items:center!important;padding:0 6px 0 12px!important;margin-left:0!important}',
     q('md-datepicker .md-datepicker-input')+','+q('sg-timepicker .sg-timepicker-input')+'{border:0!important;background:none!important;height:auto!important;padding:0!important;color:#eef1f5!important}',
     q('md-datepicker .md-datepicker-expand-triangle')+','+q('sg-timepicker .sg-timepicker-expand-triangle')+'{border-top-color:rgba(235,240,250,.7)!important}',
     q('md-datepicker .md-datepicker-button md-icon')+','+q('sg-timepicker .sg-timepicker-button md-icon')+'{color:rgba(235,240,250,.75)!important}',
-    /* titelveld bovenin dialogen */
+    /* title field at the top of dialogs */
     'html body md-dialog > form > md-toolbar:has(md-input-container), html body md-dialog > md-toolbar:has(md-input-container){padding-top:12px!important;height:auto!important;min-height:64px!important;max-height:none!important}',
     'html body md-dialog md-toolbar md-input-container{margin-top:14px!important;margin-bottom:6px!important}',
-    /* schuifjes */
+    /* sliders */
     'html body md-slider .md-track-container{height:4px!important}',
     'html body md-slider .md-track{background:rgba(235,240,250,.18)!important;border-radius:4px!important;height:4px!important}',
     'html body md-slider .md-track.md-track-fill{background:linear-gradient(90deg,#7d9fe0,#4a6fae)!important}',
@@ -797,7 +813,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     'html body md-slider .md-sign{background:#4a6fae!important}',
     'html body md-slider .md-sign:after{border-top-color:#4a6fae!important}',
     'html body md-slider .md-focus-ring{background:rgba(100,140,220,.25)!important}',
-    /* datumkalender-popup */
+    /* date picker popup */
     P+'{border-radius:14px!important;overflow:hidden!important;border:1px solid rgba(235,240,250,.18)!important;box-shadow:0 18px 40px rgba(0,0,0,.45)!important;background:rgba(32,37,47,.96)!important;backdrop-filter:blur(14px)!important}',
     P+' .md-datepicker-input-mask{display:none!important}',
     P+' .md-datepicker-calendar, '+P+' md-calendar, '+P+' .md-calendar{background:transparent!important}',
@@ -807,16 +823,16 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     P+' .md-calendar-selected-date .md-calendar-date-selection-indicator, '+P+' .md-calendar-date.md-focus.md-calendar-selected-date .md-calendar-date-selection-indicator{background:linear-gradient(160deg,#7d9fe0,#4a6fae)!important;color:#fff!important}',
     P+' .md-calendar-date.md-calendar-date-today .md-calendar-date-selection-indicator{border:1px solid rgba(125,159,224,.8)!important}',
     P+' .md-calendar-month-label{color:#9db8ec!important;font-weight:600!important}',
-    /* leesbare knoplabels (contact bewerken) */
+    /* readable button labels (contact editor) */
     'html body label.button-label{color:rgba(235,240,250,.82)!important}',
-    /* verwijderknoppen overal als prullenbak-tegel, plus-knoppen blauw */
+    /* remove buttons as trash tiles everywhere, add buttons blue */
     B+'{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:11px!important;background:rgba(235,240,250,.06)!important;border:1px solid rgba(235,240,250,.16)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;box-shadow:none!important}',
     B+' md-icon{font-size:0!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;line-height:20px!important;color:rgba(235,240,250,.72)!important;margin:0!important;background:none!important}',
     B+' md-icon::before{content:"delete_outline";font-family:"Material Icons";font-size:20px;line-height:20px;font-feature-settings:"liga";-webkit-font-feature-settings:"liga"}',
     B+':hover{background:rgba(220,90,90,.18)!important;border-color:rgba(230,110,110,.5)!important}',
     B+':hover md-icon{color:#f2a6a6!important}',
     'html body .md-button > md-icon[aria-label="add_circle"]{color:#9db8ec!important}',
-    /* zoekbalk in de berichtenlijst */
+    /* search bar in the message list */
     T+'{margin-top:14px!important;margin-bottom:0!important;padding-top:0!important}',
     T+' > label{transform:translate3d(2px,-2px,0) scale(.8)!important;bottom:100%!important;top:auto!important;transform-origin:left bottom!important;color:rgba(235,240,250,.65)!important}',
     T+' .md-input, '+T+' md-select .md-select-value{height:34px!important;'+glass+';padding:0 10px!important;color:#eef1f5!important;display:flex!important;align-items:center!important;border-bottom-width:1px!important}',
@@ -828,15 +844,15 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-nghide: wat SOGo verbergt (ng-hide) blijft verborgen, ook als een themaregel display zet.
-   Voorbeeld: Help-knop (geen help-URL) en Beheer-knop (alleen voor admins) in de bovenbalk. */
+/* pdb-nghide: whatever SOGo hides (ng-hide) stays hidden, even when a theme rule sets display.
+   Example: Help button (no help URL) and Administration button (admins only) in the top bar. */
 (function(){
   var css='html:root body .ng-hide.ng-hide.ng-hide:not(.ng-hide-animate){display:none!important}';
   function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-nghide')) return; var s=document.createElement('style'); s.id='pdb-nghide'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-carddark: grijze kaart (bericht lezen, contact, agenda) donkerder en in de blauw-grijze themakleur */
+/* pdb-carddark: darker, blue-grey card (message view, contact, calendar) */
 (function(){
   var css=[
     'html:root body .view-detail md-card{background:linear-gradient(155deg,rgba(200,215,240,.10) 0%,rgba(200,215,240,.03) 35%,rgba(200,215,240,0) 60%),rgba(50,57,72,.80)!important;border:1px solid rgba(235,240,250,.12)!important}'
@@ -845,7 +861,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-rcptcenter: adressen (Aan/Cc/Bcc) verticaal gecentreerd in hun kader bij bericht lezen */
+/* pdb-rcptcenter: To/Cc/Bcc chips vertically centred in their box in the message view */
 (function(){
   var css=[
     'html:root body .view-detail .msg-recipients md-chips.sg-readonly .md-chips{display:flex!important;flex-wrap:wrap!important;align-items:center!important;align-content:center!important;padding:5px 6px!important;min-height:38px!important;box-sizing:border-box!important}',
@@ -856,12 +872,13 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-themeswitch (keuzelijst): Voorkeuren > Algemeen > 'Thema'. Werkt in alle modi, ook 'original'.
-   Eigen listbox in de stijl van de getheemde md-select-menu (geen native select, dus ook de hover in themakleur).
-   De stijl staat in <style id="xpdb-themepicker">: bewust niet 'pdb-' zodat de Light-omzetter hem niet omzet. */
+/* pdb-themeswitch (picker): Preferences > General > 'Theme'. Works in every mode, also 'original'.
+   Own listbox styled like the themed md-select-menu (no native select, so the hover uses theme colours too).
+   Its style is in <style id="xpdb-themepicker">: deliberately not 'pdb-' so the Light converter leaves it alone. */
 (function(){
   if (!/\/Preferences/.test(location.pathname)) return;
-  var OPTS = [['dark','Liquid Glass Dark'],['light','Liquid Glass Light'],['original','Original Theme'],['auto','Automatisch (volgt apparaat)']];
+  var T = window.PDB_T || function(k){ return k; };
+  var OPTS = [['dark','Liquid Glass Dark'],['light','Liquid Glass Light'],['original',T('original')],['auto',T('auto')]];
   var CSS = [
     '#pdb-themeswitch-row{position:relative;margin:8px 0 18px;max-width:420px;display:flex;flex-direction:column;gap:6px}',
     '#pdb-themeswitch-row .pdb-tp-label{font-size:12px;opacity:.75}',
@@ -891,7 +908,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     'html.pdb-light #pdb-tp-list li.pdb-tp-active{background:rgba(74,111,174,.13)}',
     'html.pdb-light #pdb-tp-list li[aria-selected="true"]{color:#3d5a8f;font-weight:600}',
     'html.pdb-light #pdb-tp-list li .pdb-tp-check{color:#3d5a8f}',
-    /* Original (standaard SOGo): neutraal Material */
+    /* Original (standard SOGo): neutral Material */
     'html.pdb-original #pdb-themeswitch{color:rgba(0,0,0,.87);border:1px solid rgba(0,0,0,.24);background:#fff}',
     'html.pdb-original #pdb-themeswitch:focus-visible,html.pdb-original #pdb-themeswitch[aria-expanded="true"]{border-color:rgba(0,0,0,.54)}',
     'html.pdb-original #pdb-themeswitch .pdb-tp-arrow{color:rgba(0,0,0,.54)}',
@@ -907,8 +924,8 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   }
   function choose(v){
     if (v === current()) return true;
-    if (dirty() && !window.confirm('Niet-opgeslagen wijzigingen in de voorkeuren gaan verloren. Doorgaan?')) return false;
-    try { window.localStorage.setItem('pdb-theme', v); } catch(e) { window.alert('De themakeuze kon niet worden opgeslagen in deze browser.'); return false; }
+    if (dirty() && !window.confirm(T('dirty'))) return false;
+    try { window.localStorage.setItem('pdb-theme', v); } catch(e) { window.alert(T('nostore')); return false; }
     location.reload();
     return true;
   }
@@ -922,7 +939,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     if (!host || document.getElementById('pdb-themeswitch-row')) return;
     addCss();
     var row=document.createElement('div'); row.id='pdb-themeswitch-row';
-    var lab=document.createElement('span'); lab.className='pdb-tp-label'; lab.id='pdb-tp-label'; lab.textContent='Thema';
+    var lab=document.createElement('span'); lab.className='pdb-tp-label'; lab.id='pdb-tp-label'; lab.textContent=T('theme');
     var btn=document.createElement('button'); btn.type='button'; btn.id='pdb-themeswitch';
     btn.setAttribute('aria-haspopup','listbox'); btn.setAttribute('aria-expanded','false');
     btn.setAttribute('aria-labelledby','pdb-tp-label pdb-themeswitch');
@@ -989,8 +1006,8 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
-/* pdb-light: Liquid Glass Light. Zet bij PDB_THEME==='light' de kleuren van alle pdb-styleblokken om
-   naar een lichte variant (lichtheid omkeren, accenten behouden, wit glas, zachtere schaduwen). */
+/* pdb-light: Liquid Glass Light. When PDB_THEME==='light', converts the colours of all pdb- style blocks
+   to a light variant (invert lightness, keep accents, white glass, softer shadows). */
 (function(){
   if(window.PDB_THEME!=='light') return;
   function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
@@ -1013,9 +1030,9 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
       if(prop==='color'&&l>.55){var t=hsl2rgb(h,Math.min(s,.6),.38);return out(t[0],t[1],t[2],a);}
       if(bg&&a<.35&&l>.55){var u=hsl2rgb(h,s,.5);return out(u[0],u[1],u[2],a);}
       return c; }
-    if(bg&&l>.8){ if(a<.6) return out(255,255,255,Math.min(.38+a*2.4,.92)); return c; }   /* wit glas; witte vlakken (mailinhoud) blijven wit */
-    if(!bg&&l<.4) return c;                                  /* donkere tekst stond al op wit */
-    if(!bg&&l>=.99&&a>.9&&(prop==='color'||prop==='-webkit-text-fill-color')) return c;          /* wit op blauw blijft wit */
+    if(bg&&l>.8){ if(a<.6) return out(255,255,255,Math.min(.38+a*2.4,.92)); return c; }   /* white glass; white areas (mail content) stay white */
+    if(!bg&&l<.4) return c;                                  /* dark text was already on white */
+    if(!bg&&l>=.99&&a>.9&&(prop==='color'||prop==='-webkit-text-fill-color')) return c;          /* white on blue stays white */
     var nl=clamp(1-l,.1,.975); if(bg&&nl>.6) nl=clamp(nl+.02,.6,.985);
     var ns=s; if(!bg&&nl<.4) ns=Math.min(s,.25);
     var k=hsl2rgb(h,ns,nl); return out(k[0],k[1],k[2],a);}
@@ -1025,12 +1042,12 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
       var p=prop.toLowerCase(); return prop+':'+val.replace(COLOR,function(c){return mapColor(c,p);});}); }
   function conv(css){
     css=css.replace(/color-scheme\s*:\s*dark/g,'color-scheme:light');
-    /* per regel; tekst met background-clip:text (grafische iconen) telt als tekstkleur */
+    /* per rule; text with background-clip:text (graphic icons) counts as text colour */
     return css.replace(/\{([^{}]*)\}/g,function(m,body){ CLIP=/background-clip\s*:\s*text/i.test(body); var r='{'+decl(body)+'}'; CLIP=false; return r; });}
   function fix(s){ if(!s||s.getAttribute('data-pdb-light')) return; if(!/^pdb-/.test(s.id||'')||s.id==='pdb-themeswitch') return;
     s.textContent=conv(s.textContent); s.setAttribute('data-pdb-light','1'); }
   function all(){ var ss=document.querySelectorAll('style[id]'); for(var i=0;i<ss.length;i++) fix(ss[i]); }
-  /* vaste aanvullingen voor licht */
+  /* fixed additions for light */
   var EXTRA=['html.pdb-light body .sg-event, html.pdb-light body .sg-event .text, html.pdb-light body .sg-event md-icon{color:#fff!important}',
     'html.pdb-light body .md-fab:not(.md-mini){background:linear-gradient(150deg,#6b8fd0 0%,#4a6fae 60%,#3d5a8f 100%)!important;border-color:rgba(255,255,255,.5)!important}',
     'html.pdb-light body .md-fab:not(.md-mini) md-icon{color:#fff!important}'].join('\n');
@@ -1042,7 +1059,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(start,0); }); else start();
 })();
 
-/* lg-lightpopups: in Liquid Glass Light alle uitklaplijsten en menu's (md-select, md-menu, autocomplete, datumkiezer) in licht glas, gelijk aan de rest */
+/* lg-lightpopups: in Liquid Glass Light all drop-downs and menus (md-select, md-menu, autocomplete, date picker) in light glass */
 (function(){
   if(window.PDB_THEME!=='light') return;
   var L='html.pdb-light body ';
@@ -1053,7 +1070,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.head) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
 
-/* lg-lightunread: in Liquid Glass Light ongelezen mail zwart en vet (pdb-unread zet wit, dat is voor Dark) */
+/* lg-lightunread: in Liquid Glass Light unread mail in black bold (pdb-unread sets white, which is for Dark) */
 (function(){
   if(window.PDB_THEME!=='light') return;
   var L='html.pdb-light body .view-list ';
@@ -1066,10 +1083,10 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(go,0); }); else go();
 })();
 
-/* lg-pdfpreview: 'Bekijk bijlage' bij een PDF toont een voorbeeld in een glazen venster in plaats van te downloaden.
-   Veel mailprogramma's sturen PDF's als application/octet-stream, waardoor de browser ze opslaat.
-   We halen het bestand zelf op en geven het als application/pdf aan de PDF-viewer van de browser.
-   Id zonder 'pdb-', zodat de Light-omzetter de stijl niet aanpast. */
+/* lg-pdfpreview: 'View attachment' on a PDF or image shows a preview in a glass window instead of downloading.
+   Many mail programs send PDFs as application/octet-stream, so the browser saves them.
+   We fetch the file ourselves and hand it to the browser's PDF viewer as application/pdf (or show the image).
+   Id without 'pdb-' so the Light converter does not change the style. */
 (function(){
   var CSS=[
     '#lg-pdfp{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(10,14,22,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
@@ -1103,11 +1120,11 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     var box=document.createElement('div'); box.className='lg-pdfp-box';
     var bar=document.createElement('div'); bar.className='lg-pdfp-bar';
     var nm=document.createElement('span'); nm.className='lg-pdfp-name'; nm.textContent=name;
-    var bNew=btn('open_in_new','Openen in nieuw tabblad'); bNew.target='_blank'; bNew.rel='noopener';
-    var bDl=btn('file_download','Opslaan'); bDl.href=href.replace(/\/([^\/]+)$/,'/asAttachment/$1');
-    var bX=btn('close','Sluiten'); bX.addEventListener('click',function(e){ e.preventDefault(); close(); });
+    var bNew=btn('open_in_new',(window.PDB_T?PDB_T('newtab'):'Open in new tab')); bNew.target='_blank'; bNew.rel='noopener';
+    var bDl=btn('file_download',(window.PDB_T?PDB_T('save'):'Save')); bDl.href=href.replace(/\/([^\/]+)$/,'/asAttachment/$1');
+    var bX=btn('close',(window.PDB_T?PDB_T('close'):'Close')); bX.addEventListener('click',function(e){ e.preventDefault(); close(); });
     bar.appendChild(nm); bar.appendChild(bNew); bar.appendChild(bDl); bar.appendChild(bX);
-    var msg=document.createElement('div'); msg.className='lg-pdfp-msg'; msg.textContent='Voorbeeld laden…';
+    var msg=document.createElement('div'); msg.className='lg-pdfp-msg'; msg.textContent=(window.PDB_T?PDB_T('loading'):'Loading preview…');
     box.appendChild(bar); box.appendChild(msg); wrap.appendChild(box);
     wrap.addEventListener('mousedown',function(e){ if(e.target===wrap) close(); });
     document.body.appendChild(wrap);
@@ -1121,7 +1138,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
       bNew.href=url;
       var f; if(IMG[ext]){ f=document.createElement('div'); f.className='lg-pdfp-img'; var im=document.createElement('img'); im.alt=name; im.src=url; f.appendChild(im); } else { f=document.createElement('iframe'); f.title=name; f.src=url; }
       box.replaceChild(f,msg); bX.focus();
-    }).catch(function(){ if(cur===mine) msg.textContent='Het voorbeeld kon niet worden geladen. Gebruik Opslaan.'; });
+    }).catch(function(){ if(cur===mine) msg.textContent=(window.PDB_T?PDB_T('failed'):'The preview could not be loaded.'); });
   }
   document.addEventListener('click', function(e){
     if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
