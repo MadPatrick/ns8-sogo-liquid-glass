@@ -948,3 +948,14 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     mo.observe(document.head,{childList:true}); if(document.body) mo.observe(document.body,{childList:true}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(start,0); }); else start();
 })();
+
+/* lg-lightpopups: in Liquid Glass Light alle uitklaplijsten en menu's (md-select, md-menu, autocomplete, datumkiezer) in licht glas, gelijk aan de rest */
+(function(){
+  if(window.PDB_THEME!=='light') return;
+  var L='html.pdb-light body ';
+  var css=[L+'md-select-menu',L+'md-select-menu md-content',L+'md-menu-content',L+'.md-autocomplete-suggestions-container',L+'.md-autocomplete-suggestions',L+'.md-datepicker-calendar-pane',L+'.md-datepicker-calendar-pane .md-datepicker-calendar'].join(',')+'{background:rgba(246,248,252,.97)!important}'+
+    [L+'md-select-menu md-option:not([disabled]):hover',L+'md-select-menu md-option.md-focused',L+'md-menu-content md-menu-item>.md-button:hover',L+'md-menu-content md-menu-item>.md-button:focus',L+'.md-autocomplete-suggestions li:hover',L+'.md-autocomplete-suggestions li.selected'].join(',')+'{background:rgba(74,111,174,.13)!important}'+
+    L+'md-select-menu md-option[selected]{color:#3d5a8f!important;font-weight:600}';
+  function go(){ if(document.getElementById('lg-lightpopups')) return; var s=document.createElement('style'); s.id='lg-lightpopups'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.head) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
