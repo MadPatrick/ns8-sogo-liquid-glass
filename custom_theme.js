@@ -781,3 +781,11 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   function add(){ if(document.getElementById('pdb-fieldsall')) return; var s=document.createElement('style'); s.id='pdb-fieldsall'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
+
+/* pdb-nghide: wat SOGo verbergt (ng-hide) blijft verborgen, ook als een themaregel display zet.
+   Voorbeeld: Help-knop (geen help-URL) en Beheer-knop (alleen voor admins) in de bovenbalk. */
+(function(){
+  var css='html:root body .ng-hide.ng-hide.ng-hide:not(.ng-hide-animate){display:none!important}';
+  function add(){ if(document.getElementById('pdb-nghide')) return; var s=document.createElement('style'); s.id='pdb-nghide'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
