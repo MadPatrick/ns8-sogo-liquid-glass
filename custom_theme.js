@@ -1171,7 +1171,9 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     L+' .sg-logo::after{content:"SOGo";display:block;margin:-6px 0 10px;font-size:15px;font-weight:700;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:rgba(235,240,250,.78)}',
     'html.pdb-light body #loginContent .sg-logo::after{color:rgba(30,48,86,.78)}',
     /* Light: logo (light-blue letters, e.g. the @) gets more contrast */
-    'html.pdb-light body #loginContent .sg-logo img{filter:saturate(1.25) brightness(.78) contrast(1.12) drop-shadow(0 0 1px rgba(20,40,90,.55))}'
+    'html.pdb-light body #loginContent .sg-logo img{filter:saturate(1.25) brightness(.78) contrast(1.12) drop-shadow(0 0 1px rgba(20,40,90,.55))}',
+    /* Light: page background a shade darker on the login page; the gradient stays (overlay below all content) */
+    "html.pdb-light body:has(#loginContent)::after{content:'';position:fixed;inset:0;background:rgba(10,20,40,.075);pointer-events:none;z-index:-1}"
   ].join('\n');
   function add(){ if(document.getElementById('lg-loginpolish')) return; var s=document.createElement('style'); s.id='lg-loginpolish'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
