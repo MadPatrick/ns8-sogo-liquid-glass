@@ -1,6 +1,9 @@
 /*
  * SOGo "Liquid Glass" theme - https://github.com/MadPatrick/ns8-sogo-liquid-glass
  *
+ * Enable it in sogo.conf:  SOGoUIAdditionalJSFiles = (js/themes/liquid-glass.js);
+ * See "Using the Liquid Glass theme" in the SOGo Developer's Guide.
+ *
  * pdb-themeswitch (boot): pick the theme per browser.
  * localStorage 'pdb-theme' = 'dark' | 'light' | 'original' | 'auto' (follows the device); no choice: PDB_DEFAULT_THEME.
  * Sets window.PDB_THEME ('dark'|'light'|'original') and class pdb-dark/pdb-light/pdb-original on <html>,
@@ -1149,4 +1152,27 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     var name=decodeURIComponent(h.split('/').pop());
     open(a.href, name);
   }, true);
+})();
+
+/* lg-loginpolish: login card a bit darker than the page, SOGo name under the logo, logo readable in Light.
+   Own id (not pdb-) so the Light colour converter leaves these colours alone. */
+(function(){
+  if(window.PDB_THEME==='original') return;
+  var L='html body #loginContent';
+  var css=[
+    /* Dark: card slightly darker than the page */
+    L+'{background:var(--lg-sheen),rgba(14,17,23,.52)!important}',
+    L+' .sg-login, '+L+' .sg-login.md-bg{background:rgba(10,12,17,.32)!important}',
+    /* Light: card and right half a shade darker than the page background */
+    'html.pdb-light body #loginContent{background:linear-gradient(155deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),rgba(168,181,205,.62)!important;border-color:rgba(60,80,120,.22)!important;border-top-color:rgba(255,255,255,.7)!important}',
+    'html.pdb-light body #loginContent .sg-login, html.pdb-light body #loginContent .sg-login.md-bg{background:rgba(70,92,135,.16)!important;border-left-color:rgba(60,80,120,.20)!important}',
+    /* SOGo name under the logo */
+    L+' .sg-logo{display:flex;flex-direction:column;align-items:center}',
+    L+' .sg-logo::after{content:"SOGo";display:block;margin:-6px 0 10px;font-size:15px;font-weight:700;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:rgba(235,240,250,.78)}',
+    'html.pdb-light body #loginContent .sg-logo::after{color:rgba(30,48,86,.78)}',
+    /* Light: logo (light-blue letters, e.g. the @) gets more contrast */
+    'html.pdb-light body #loginContent .sg-logo img{filter:saturate(1.25) brightness(.78) contrast(1.12) drop-shadow(0 0 1px rgba(20,40,90,.55))}'
+  ].join('\n');
+  function add(){ if(document.getElementById('lg-loginpolish')) return; var s=document.createElement('style'); s.id='lg-loginpolish'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
