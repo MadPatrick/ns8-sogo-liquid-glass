@@ -1,6 +1,6 @@
 # SOGo Liquid Glass theme for NethServer 8
 
-A dark "liquid glass" theme for the [SOGo](https://www.sogo.nu/) webmail of the
+A "liquid glass" theme (dark and light) for the [SOGo](https://www.sogo.nu/) webmail of the
 NethServer 8 (NS8) SOGo module: a soft slate colour field with frosted glass panels,
 rounded tiles and blue accents. It covers the login page, mail (list, message view,
 attachments, compose window), contacts, calendar (views, appointment dialogs and
@@ -53,6 +53,23 @@ git pull
 ./uninstall.sh sogo1 /home/sogo1/.config/state/liquid-glass-backup-YYYYMMDD-HHMMSS
                                                        # or restore an earlier state
 ```
+
+## Choosing a theme
+
+After installing, every user can pick a theme in SOGo under
+**Preferences > General > Theme**:
+
+| Option | What you get |
+| --- | --- |
+| Liquid Glass Dark | the dark glass theme (default) |
+| Liquid Glass Light | the same design in light colours |
+| Original Theme | the unmodified standard SOGo theme |
+| Automatic | Light or Dark, following the light/dark setting of the device |
+
+SOGo reloads once after a change. The choice is stored **per browser**
+(`localStorage` key `pdb-theme`), not per account, so phone and computer each keep
+their own choice. Without a choice the theme is Liquid Glass Dark. The login page
+uses the same choice.
 
 ## What the installer changes
 
@@ -125,6 +142,11 @@ cd ns8-sogo-liquid-glass
 
 Daarna in de browser **Ctrl+F5**. Eigen logo: `./install.sh sogo1 --logo /pad/logo.svg`.
 Bijwerken: `git pull && ./install.sh`. Verwijderen: `./uninstall.sh sogo1`.
+
+**Thema kiezen:** in SOGo onder **Voorkeuren > Algemeen > Thema** kies je Liquid Glass Dark
+(standaard), Liquid Glass Light, Original Theme (het gewone SOGo-thema) of Automatisch
+(volgt licht/donker van je apparaat). De keuze wordt per browser bewaard
+(localStorage `pdb-theme`); zonder keuze krijg je Dark.
 
 Het thema blijft werken na een update van de SOGo-module, omdat het installatiescript
 `ExecStart` niet overschrijft. Een kleine drop-in kopieert het thema na elke start in

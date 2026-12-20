@@ -1,5 +1,20 @@
-/*
+/* pdb-themeswitch (boot): kies het thema per browser.
  * SOGo "Liquid Glass" (dark) theme - https://github.com/MadPatrick/ns8-sogo-liquid-glass
+ * Zet window.PDB_THEME ('dark'|'light'|'original') en class pdb-dark/pdb-light/pdb-original op <html>. */
+(function(){
+  var v='dark';
+  try { v = window.localStorage.getItem('pdb-theme') || 'dark'; } catch(e) {}
+  if (['dark','light','original','auto'].indexOf(v) < 0) v = 'dark';
+  window.PDB_THEME_CHOICE = v;
+  if (v === 'auto') {
+    v = 'dark';
+    try { if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) v = 'light'; } catch(e) {}
+  }
+  window.PDB_THEME = v;
+  try { document.documentElement.classList.add('pdb-' + v); } catch(e) {}
+})();
+/*
+ * SOGo "Liquid Glass" (donker) - https://github.com/MadPatrick/ns8-sogo-liquid-glass
  * Gebaseerd op de Liquid Glass-thema van Spotweb (dark): donkerblauw kleurveld
  * met zachte gekleurde vlekken, panelen van rookglas met blur, lichte tekst.
  *
@@ -10,6 +25,7 @@
  */
 (function() {
   'use strict';
+  if (window.PDB_THEME === 'original') return;
 
   // --- 1. voorgecompileerd standaardthema uitzetten -----------------------
   var links = document.querySelectorAll('link[href*="css/theme-default.css"]');
@@ -220,6 +236,33 @@
     });
     $mdThemingProvider.definePalette('lg-accent', accent);
 
+    // Light-variant: lichte achtergrond (Spotweb Liquid Glass light), zelfde accenten
+    if (window.PDB_THEME === 'light') {
+      $mdThemingProvider.definePalette('lg-bg-light', $mdThemingProvider.extendPalette('grey', {
+        '50': 'f4f7fc', '100': 'eef2f9', '200': 'e6ecf6', '300': 'dde5f1', '400': 'd3dcea',
+        '500': '485470', '600': 'c9d3e3', '700': 'bcc7da', '800': 'aebbd1', '900': '9eadc6',
+        'A100': 'ffffff', 'A200': 'f7f9fd', 'A400': 'eef2f9', 'A700': 'd9e2f1', '1000': '8a99b6',
+        'contrastDefaultColor': 'dark'
+      }));
+      $mdThemingProvider.definePalette('lg-primary-light', $mdThemingProvider.extendPalette('blue-grey', {
+        '100': 'dbe4f2', '200': 'c9d6ea', '300': '9fb3d4', '400': '2e4c78', '500': '2e4c78',
+        '600': '1e3658', '700': '2e4c78', 'A700': '2f7cf6',
+        'contrastDefaultColor': 'light', 'contrastDarkColors': ['50', '100', '200', '300']
+      }));
+      $mdThemingProvider.definePalette('lg-accent-light', $mdThemingProvider.extendPalette('blue', {
+        '100': 'dbe8fd', '200': 'b9d2fb', '300': 'e6ecf6', '400': 'c9d8f2', '500': '2f7cf6',
+        '600': '2f7cf6', '700': '2563eb', 'A100': 'e6ecf6', 'A200': '3d8bfd', 'A400': 'c9d8f2', 'A700': '2e4c78',
+        'contrastDefaultColor': 'light', 'contrastDarkColors': ['50', '100', '200', '300', '400', 'A100', 'A400']
+      }));
+      $mdThemingProvider.theme('default')
+        .primaryPalette('lg-primary-light', { 'default': '400', 'hue-1': '400', 'hue-2': '600', 'hue-3': 'A700' })
+        .accentPalette('lg-accent-light', { 'default': '600', 'hue-1': '300', 'hue-2': '400', 'hue-3': 'A700' })
+        .warnPalette('red')
+        .backgroundPalette('lg-bg-light', { 'default': '50', 'hue-1': 'A100', 'hue-2': '100', 'hue-3': '300' });
+      $mdThemingProvider.generateThemesOnDemand(false);
+      return;
+    }
+
     $mdThemingProvider.theme('default')
       .primaryPalette('lg-primary', {
         'default': '400',
@@ -263,7 +306,7 @@ html body .ck.ck-editor__editable.ck-focused:not(.ck-editor__nested-editable){bo
 html body .ck.ck-dropdown__panel,html body .ck.ck-balloon-panel{background:#141a28 !important;border-color:rgba(255,255,255,.09) !important}
 html body .ck.ck-list,html body .ck.ck-list__item .ck-button{background:transparent !important;color:#e6eaf2 !important}
 html body .sg-md-caption.md-fg.md-primary{color:#8d97ab !important}
-`;function add(){if(document.getElementById('pdb-fix'))return;var s=document.createElement('style');s.id='pdb-fix';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-fix'))return;var s=document.createElement('style');s.id='pdb-fix';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* PDB 2026-12-19: duidelijk verschil gelezen / ongelezen in de berichtenlijst */
@@ -272,7 +315,7 @@ html body .view-list .sg-message-list-item .sg-md-subhead,html body .view-list .
 html body .view-list .sg-message-list-item.unread .sg-md-subhead,html body .view-list .sg-message-list-item.unread .sg-md-body,html body .view-list .unread .sg-md-subhead,html body .view-list .unread .sg-md-body{font-weight:700 !important;color:#FFFFFF !important}
 html body .view-list .sg-message-list-item.unread .sg-tile-date,html body .view-list .unread .sg-tile-date{font-weight:600 !important;color:#8DB8FF !important}
 html body .view-list .sg-message-list-item.unread,html body .view-list md-list-item.unread{box-shadow:inset 3px 0 0 #6EA8FE}
-`;function add(){if(document.getElementById('pdb-unread'))return;var s=document.createElement('style');s.id='pdb-unread';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-unread'))return;var s=document.createElement('style');s.id='pdb-unread';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* PDB 2026-12-19: berichtweergave lichter, bijlagen als licht glas, adres-chips leesbaar */
@@ -289,7 +332,7 @@ html body .msg-body .sg-mail-part md-card md-icon{color:#DDE3EC !important}
 html body .msg-body .sg-mail-part md-card .md-button:hover{background:rgba(255,255,255,0.12) !important;border-radius:50%}
 html body .view-detail md-chip,html body md-card md-chip{background:rgba(255,255,255,0.12) !important;color:#E4E8EF !important;border:1px solid rgba(225,230,238,0.22)}
 html body .view-detail md-chip md-icon{color:#C9CFDA !important}
-`;function add(){if(document.getElementById('pdb-mailview'))return;var s=document.createElement('style');s.id='pdb-mailview';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-mailview'))return;var s=document.createElement('style');s.id='pdb-mailview';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* PDB bovenbalk 2026-12-19: grafische iconknoppen en datumtegel (in browser getest) */
@@ -319,7 +362,7 @@ html body md-toolbar.toolbar-main .sg-date-group{flex:0 0 auto !important;min-wi
 html body md-toolbar.toolbar-main .sg-date-group .sg-month,html body md-toolbar.toolbar-main .sg-date-group .sg-year{display:block !important;flex:0 0 auto !important;width:auto !important}
 html body md-toolbar.toolbar-main .sg-date-group{display:grid !important;grid-template-columns:auto auto;justify-content:start !important;justify-items:start;column-gap:4px !important}
 html body md-toolbar.toolbar-main .sg-date-group .sg-day{grid-column:1 / -1}
-`;function add(){if(document.getElementById('pdb-top'))return;var s=document.createElement('style');s.id='pdb-top';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-top'))return;var s=document.createElement('style');s.id='pdb-top';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* PDB gebruikersblok 2026-12-19: avatarbadge, glazen kaart, tandwielknop, quotabalk (in browser getest) */
@@ -341,14 +384,14 @@ html body md-sidenav.md-sidenav-left section.sg-account-section > md-list > md-l
 html body md-sidenav.md-sidenav-left .sg-quota md-progress-linear,html body md-sidenav.md-sidenav-left md-progress-linear{margin:6px 14px 2px !important;width:auto !important;height:6px !important;border-radius:6px !important;overflow:hidden}
 html body md-sidenav.md-sidenav-left md-progress-linear .md-container{height:6px !important;border-radius:6px !important;background-color:rgba(255,255,255,.10) !important}
 html body md-sidenav.md-sidenav-left md-progress-linear .md-bar{height:6px !important;border-radius:6px !important;background:linear-gradient(90deg,#6b8fd0,#4a6fae) !important}
-`;function add(){if(document.getElementById('pdb-user'))return;var s=document.createElement('style');s.id='pdb-user';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-user'))return;var s=document.createElement('style');s.id='pdb-user';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* PDB 2026-12-19: gebruikerskaart binnen de zijbalk houden (geen overlap rechts) */
 ;(function(){var css=String.raw`
 html body md-sidenav.md-sidenav-left{overflow-x:hidden !important}
 html body md-sidenav.md-sidenav-left > md-toolbar.md-tall{box-sizing:border-box !important;width:auto !important;max-width:calc(100% - 20px) !important;align-self:stretch !important;flex:0 0 auto !important}
-`;function add(){if(document.getElementById('pdb-userfix'))return;var s=document.createElement('style');s.id='pdb-userfix';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-userfix'))return;var s=document.createElement('style');s.id='pdb-userfix';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* PDB berichtwerkbalk 2026-12-19: glazen actieknoppen, avatarbadge afzender, meldingen als glazen balk (in browser getest) */
@@ -365,7 +408,7 @@ html body .view-detail md-card .hide-print md-list-item:has(md-icon.md-warn){mar
 html body .view-detail md-card md-list-item md-icon.md-warn{width:30px !important;height:30px !important;min-width:30px;border-radius:9px;display:inline-flex !important;align-items:center;justify-content:center;font-size:18px !important;line-height:30px !important;color:#fff !important;background:linear-gradient(150deg,#6b8fd0,#4a6fae) !important;box-shadow:0 3px 10px rgba(74,111,174,.4)}
 html body .view-detail md-card md-list-item:has(md-icon.md-warn) p{color:#eef1f5 !important;font-weight:500 !important}
 html body .view-detail md-card md-list-item:has(md-icon.md-warn) md-icon:not(.md-warn){color:#e6ebf2 !important}
-`;function add(){if(document.getElementById('pdb-mv'))return;var s=document.createElement('style');s.id='pdb-mv';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-mv'))return;var s=document.createElement('style');s.id='pdb-mv';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* PDB 2026-12-19: afzender en ontvangers in gelijke afgeronde kaders, e-mailadressen op dezelfde hoogte */
@@ -383,7 +426,7 @@ html body .view-detail .msg-recipients .pseudo-input-field{margin:0 !important;p
 html body .view-detail .msg-recipients md-chips .md-chips{padding:0 !important;box-shadow:none !important}
 html body .view-detail .msg-recipients md-chip{margin:0 6px 4px 0 !important;height:24px !important;line-height:22px !important;font-size:12px !important}
 @media (max-width:599px){html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact,html body .view-detail md-card-content > div[layout=row] > .msg-recipients{flex-basis:100% !important;max-width:100% !important}}
-`;function add(){if(document.getElementById('pdb-from'))return;var s=document.createElement('style');s.id='pdb-from';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-from'))return;var s=document.createElement('style');s.id='pdb-from';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* PDB 2026-12-19: inlogpagina - iconen als blauwe tegels, opvallendere switch, info-knop als glazen tegel */
@@ -402,7 +445,7 @@ html body #loginContent md-switch .md-label{color:#fff !important;font-weight:50
 html body #loginContent md-switch:hover .md-bar{border-color:rgba(255,255,255,.6)}
 html body #loginContent .md-icon-button:not(.md-fab){width:38px !important;height:38px !important;min-width:38px !important;padding:0 !important;border-radius:12px !important;display:inline-flex !important;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)) !important;border:1px solid rgba(235,240,250,.16) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.22) !important}
 html body #loginContent .md-icon-button:not(.md-fab) md-icon{color:#e6ebf2 !important;background:none !important;box-shadow:none !important;width:22px !important;height:22px !important;min-width:22px !important;font-size:22px !important;line-height:22px !important;margin:0 !important}
-`;function add(){if(document.getElementById('pdb-login'))return;var s=document.createElement('style');s.id='pdb-login';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-login'))return;var s=document.createElement('style');s.id='pdb-login';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* PDB 2026-12-19: inlogvelden als afgeronde glazen kaders (zoals Spotweb) */
@@ -418,7 +461,7 @@ html body #loginContent #password-visibility-icon{margin-top:1px !important}
 html body #loginContent md-select .md-select-value{height:38px !important;min-height:38px !important;padding:0 12px !important;box-sizing:border-box;border:1px solid rgba(225,230,238,.22) !important;border-radius:12px !important;background:rgba(255,255,255,.06) !important;color:#f4f6fa !important}
 html body #loginContent md-select:focus .md-select-value,html body #loginContent md-select[aria-expanded=true] .md-select-value{border-color:#6b8fd0 !important;box-shadow:0 0 0 3px rgba(107,143,208,.25) !important}
 html body #loginContent md-select .md-select-value .md-select-icon{color:#C9CFDA !important}
-`;function add(){if(document.getElementById('pdb-loginfields'))return;var s=document.createElement('style');s.id='pdb-loginfields';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-loginfields'))return;var s=document.createElement('style');s.id='pdb-loginfields';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* pdb-loginfields2: labels boven de afgeronde invulvelden op de inlogpagina */
@@ -434,7 +477,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     'html body form[name=loginForm] .layout-row > md-input-container.md-flex > label{left:4px!important;color:rgba(235,240,250,.7)!important}',
     'html body form[name=loginForm] .layout-row > md-input-container.md-flex md-select{margin-left:-4px!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-loginfields2')) return; var s=document.createElement('style'); s.id='pdb-loginfields2'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-loginfields2')) return; var s=document.createElement('style'); s.id='pdb-loginfields2'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -451,14 +494,14 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     F+' md-input-container.md-icon-left:first-of-type{margin-top:30px!important}',
     F+' > div > .layout-row.layout-align-start-end{margin-bottom:10px!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-logincompact')) return; var s=document.createElement('style'); s.id='pdb-logincompact'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-logincompact')) return; var s=document.createElement('style'); s.id='pdb-logincompact'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
 /* PDB 2026-12-19: kaders in de berichtweergave (afzender, Aan, meldingen) donkerder, zoals de gebruikerskaart */
 ;(function(){var css=String.raw`
 html body .view-detail md-card-content > div[layout=row] > .pseudo-input-container--compact,html body .view-detail md-card-content > div[layout=row] > .msg-recipients,html body .view-detail md-card .hide-print md-list-item:has(md-icon.md-warn){background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),rgba(30,33,41,.34) !important;border-color:rgba(235,240,250,.14) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.14) !important}
-`;function add(){if(document.getElementById('pdb-darkbox'))return;var s=document.createElement('style');s.id='pdb-darkbox';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-darkbox'))return;var s=document.createElement('style');s.id='pdb-darkbox';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* pdb-mobile: telefoon/tablet: dichte achtergrond berichtweergave, werkbalk past, bovenbalk zonder datum */
@@ -474,7 +517,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     'html body .view-detail md-card > md-card-actions .sg-icon-button,html body .view-detail md-card > md-card-actions .md-icon-button{width:34px!important;height:34px!important;margin:0 2px!important}',
     '}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-mobile')) return; var s=document.createElement('style'); s.id='pdb-mobile'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-mobile')) return; var s=document.createElement('style'); s.id='pdb-mobile'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -512,7 +555,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     E+' md-dialog-actions{background:transparent!important;border-top:1px solid rgba(235,240,250,.10)!important}',
     E+' md-dialog-actions .md-icon-button,'+E+' md-dialog-actions .sg-icon-button{'+tile+'}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-compose')) return; var s=document.createElement('style'); s.id='pdb-compose'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-compose')) return; var s=document.createElement('style'); s.id='pdb-compose'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -524,7 +567,7 @@ html body .view-detail md-card-content sg-avatar-image.md-avatar.md-tile-left md
 html body .view-detail .sg-md-display-2--thin{font-size:26px !important;line-height:32px !important;font-weight:500 !important;letter-spacing:0 !important;color:#f4f6fa !important}
 html body .view-detail .sg-md-display-2-subheader--thin{font-size:14px !important;line-height:20px !important;margin-top:2px !important;color:#C9CFDA !important}
 @media (max-width:599px){html body .view-detail md-card-content sg-avatar-image.md-avatar.md-tile-left{width:64px !important;height:64px !important;min-width:64px !important;flex:0 0 64px !important}html body .view-detail .sg-md-display-2--thin{font-size:21px !important;line-height:26px !important}}
-`;function add(){if(document.getElementById('pdb-contact'))return;var s=document.createElement('style');s.id='pdb-contact';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
+`;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-contact'))return;var s=document.createElement('style');s.id='pdb-contact';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
 
 /* pdb-contactlayout: gegevens op de contactkaart in glazen kaders, in kolommen */
@@ -544,7 +587,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     V+' md-list-item sg-avatar-image{width:30px!important;height:30px!important;min-width:30px!important;border-radius:9px!important;background:linear-gradient(160deg,#6b8fd0,#4a6fae 55%,#3d5a8f)!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0 10px 0 0!important;box-shadow:none!important;flex:0 0 30px!important}',
     V+' md-list-item sg-avatar-image md-icon{color:#fff!important;font-size:18px!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-contactlayout')) return; var s=document.createElement('style'); s.id='pdb-contactlayout'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-contactlayout')) return; var s=document.createElement('style'); s.id='pdb-contactlayout'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -558,7 +601,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     H+' .sg-md-display-2-subheader--thin:empty{display:none!important}',
     H+' md-chips md-chips-wrap:not(:has(md-chip)){display:none!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-contacthead')) return; var s=document.createElement('style'); s.id='pdb-contacthead'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-contacthead')) return; var s=document.createElement('style'); s.id='pdb-contacthead'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -596,7 +639,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     D+' md-radio-button .md-off{border-color:rgba(235,240,250,.6)!important}',
     D+' md-checkbox .md-icon{border-color:rgba(235,240,250,.6)!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-dialogs')) return; var s=document.createElement('style'); s.id='pdb-dialogs'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-dialogs')) return; var s=document.createElement('style'); s.id='pdb-dialogs'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -623,7 +666,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     F+' .sg-form-section > *{margin-top:0!important}',
     F+' .md-padding{padding-top:4px!important;padding-bottom:4px!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-calcompact')) return; var s=document.createElement('style'); s.id='pdb-calcompact'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-calcompact')) return; var s=document.createElement('style'); s.id='pdb-calcompact'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -647,7 +690,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     var tbs=document.querySelectorAll('md-toolbar:not(.toolbar-main)');
     for(var i=0;i<tbs.length;i++){ if(tbs[i].querySelector(':scope > .sg-toolbar-group-1')) tbs[i].classList.add('toolbar-main'); }
   }
-  function add(){
+  function add(){if(window.PDB_THEME==='original')return;
     if(!document.getElementById('pdb-prefs')){ var s=document.createElement('style'); s.id='pdb-prefs'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
     mark();
     if(window.MutationObserver && document.body){ var n=0; var mo=new MutationObserver(function(){ mark(); if(++n>400) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); }
@@ -671,7 +714,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     q('md-chips .md-chips')+'{border-radius:12px!important;border:1px solid rgba(235,240,250,.16)!important;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(22,26,34,.38)!important;box-shadow:none!important;padding:4px 10px!important}',
     q('.md-errors-spacer')+'{min-height:0!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-prefsfields')) return; var s=document.createElement('style'); s.id='pdb-prefsfields'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-prefsfields')) return; var s=document.createElement('style'); s.id='pdb-prefsfields'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -688,7 +731,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     'html body md-radio-button.md-checked .md-off{border-color:rgba(170,200,245,.8)!important;box-shadow:0 0 0 3px rgba(100,140,220,.18)!important}',
     'html body md-radio-button .md-on{background:linear-gradient(160deg,#7d9fe0,#4a6fae)!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-checks')) return; var s=document.createElement('style'); s.id='pdb-checks'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-checks')) return; var s=document.createElement('style'); s.id='pdb-checks'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -706,7 +749,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 "html body md-tab-content md-content .md-button:not(.md-icon-button):not(.sg-icon-button):not(.md-fab){border-radius:12px!important;padding:0 16px!important;background:rgba(235,240,250,.07)!important;border:1px solid rgba(235,240,250,.16)!important;text-transform:none!important;font-weight:500!important;color:#e8ecf4!important}",
 "html body md-tab-content md-content .md-button:not(.md-icon-button):not(.sg-icon-button):not(.md-fab):hover{background:rgba(100,140,220,.22)!important;border-color:rgba(125,159,224,.5)!important}"
   ].join("\n");
-  function add(){ if(document.getElementById('pdb-categories')) return; var s=document.createElement('style'); s.id='pdb-categories'; s.textContent=css; document.head.appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-categories')) return; var s=document.createElement('style'); s.id='pdb-categories'; s.textContent=css; document.head.appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -778,7 +821,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     T+' md-select{margin:0!important}',
     T+' .md-errors-spacer{display:none!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-fieldsall')) return; var s=document.createElement('style'); s.id='pdb-fieldsall'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-fieldsall')) return; var s=document.createElement('style'); s.id='pdb-fieldsall'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -786,7 +829,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
    Voorbeeld: Help-knop (geen help-URL) en Beheer-knop (alleen voor admins) in de bovenbalk. */
 (function(){
   var css='html:root body .ng-hide.ng-hide.ng-hide:not(.ng-hide-animate){display:none!important}';
-  function add(){ if(document.getElementById('pdb-nghide')) return; var s=document.createElement('style'); s.id='pdb-nghide'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-nghide')) return; var s=document.createElement('style'); s.id='pdb-nghide'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -795,7 +838,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   var css=[
     'html:root body .view-detail md-card{background:linear-gradient(155deg,rgba(200,215,240,.10) 0%,rgba(200,215,240,.03) 35%,rgba(200,215,240,0) 60%),rgba(50,57,72,.80)!important;border:1px solid rgba(235,240,250,.12)!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-carddark')) return; var s=document.createElement('style'); s.id='pdb-carddark'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-carddark')) return; var s=document.createElement('style'); s.id='pdb-carddark'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
@@ -806,6 +849,98 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     'html:root body .view-detail .msg-recipients md-chips.sg-readonly md-chip{margin:2px 4px 2px 0!important;float:none!important;display:inline-flex!important;align-items:center!important;height:26px!important;line-height:26px!important}',
     'html:root body .view-detail .msg-recipients md-chips.sg-readonly md-chip .md-chip-content{line-height:26px!important}'
   ].join('\n');
-  function add(){ if(document.getElementById('pdb-rcptcenter')) return; var s=document.createElement('style'); s.id='pdb-rcptcenter'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function add(){if(window.PDB_THEME==='original')return; if(document.getElementById('pdb-rcptcenter')) return; var s=document.createElement('style'); s.id='pdb-rcptcenter'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+/* pdb-themeswitch (keuzelijst): Voorkeuren > Algemeen > 'Thema'. Werkt in alle modi, ook 'original'. */
+(function(){
+  if (!/\/Preferences/.test(location.pathname)) return;
+  var OPTS = [['dark','Liquid Glass Dark'],['light','Liquid Glass Light'],['original','Original Theme'],['auto','Automatisch (volgt apparaat)']];
+  function dirty(){
+    try { var f=document.querySelector('form[name=preferencesForm]'); var c=f && window.angular && angular.element(f).controller('form'); return !!(c && c.$dirty); } catch(e) { return false; }
+  }
+  function build(){
+    var host=document.querySelector('#generalOptionsView-content > div');
+    if (!host || document.getElementById('pdb-themeswitch-row')) return;
+    var row=document.createElement('div');
+    row.id='pdb-themeswitch-row';
+    row.style.cssText='margin:8px 0 18px;display:flex;flex-direction:column;gap:6px;max-width:420px';
+    var lab=document.createElement('label');
+    lab.htmlFor='pdb-themeswitch'; lab.textContent='Thema';
+    lab.style.cssText='font-size:12px;opacity:.75';
+    var sel=document.createElement('select');
+    sel.id='pdb-themeswitch';
+    sel.style.cssText='height:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(128,140,160,.45);background:rgba(128,140,160,.10);color:inherit;font:inherit;font-size:15px;cursor:pointer';
+    for (var i=0;i<OPTS.length;i++){ var o=document.createElement('option'); o.value=OPTS[i][0]; o.textContent=OPTS[i][1]; o.style.color='#111'; o.style.background='#fff'; sel.appendChild(o); }
+    sel.value=window.PDB_THEME_CHOICE||'dark';
+    sel.addEventListener('change', function(){
+      if (dirty() && !window.confirm('Niet-opgeslagen wijzigingen in de voorkeuren gaan verloren. Doorgaan?')) { sel.value=window.PDB_THEME_CHOICE||'dark'; return; }
+      try { window.localStorage.setItem('pdb-theme', sel.value); } catch(e) { window.alert('De themakeuze kon niet worden opgeslagen in deze browser.'); return; }
+      location.reload();
+    });
+    row.appendChild(lab); row.appendChild(sel);
+    host.insertBefore(row, host.firstChild);
+  }
+  function start(){
+    build();
+    if (window.MutationObserver && document.body) {
+      var t=null;
+      new MutationObserver(function(){ if (t) return; t=setTimeout(function(){ t=null; build(); }, 150); }).observe(document.body,{childList:true,subtree:true});
+    }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* pdb-light: Liquid Glass Light. Zet bij PDB_THEME==='light' de kleuren van alle pdb-styleblokken om
+   naar een lichte variant (lichtheid omkeren, accenten behouden, wit glas, zachtere schaduwen). */
+(function(){
+  if(window.PDB_THEME!=='light') return;
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2;
+    if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);
+      h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return [h,s,l];}
+  function hsl2rgb(h,s,l){function f(p,q,t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;}
+    if(s===0)return [l*255,l*255,l*255];var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return [f(p,q,h+1/3)*255,f(p,q,h)*255,f(p,q,h-1/3)*255];}
+  function parse(c){var m;
+    if((m=c.match(/^#([0-9a-f]{3,8})$/i))){var x=m[1];if(x.length<6)x=x.split('').map(function(ch){return ch+ch;}).join('');
+      return [parseInt(x.substr(0,2),16),parseInt(x.substr(2,2),16),parseInt(x.substr(4,2),16),x.length>=8?parseInt(x.substr(6,2),16)/255:1];}
+    if((m=c.match(/^rgba?\(([^)]*)\)$/i))){var p=m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);return [p[0],p[1],p[2],p.length>3?p[3]:1];}
+    return null;}
+  function out(r,g,b,a){return 'rgba('+Math.round(r)+','+Math.round(g)+','+Math.round(b)+','+(+a.toFixed(3))+')';}
+  function mapColor(c,prop){var v=parse(c);if(!v)return c;var r=v[0],g=v[1],b=v[2],a=v[3];
+    var hsl=rgb2hsl(r,g,b),h=hsl[0],s=hsl[1],l=hsl[2];
+    if(/shadow/.test(prop)){ if(l<.5) return out(20,30,50,a*.35); return out(255,255,255,Math.min(a*1.6,.9)); }
+    var bg=!CLIP&&/background|^--lg-(bg|surface|pane|list|topbar|btn|sheen)/.test(prop);
+    if(s>.35&&l>.18&&l<.88){ /* accent */
+      if(prop==='color'&&l>.55){var t=hsl2rgb(h,Math.min(s,.6),.38);return out(t[0],t[1],t[2],a);}
+      if(bg&&a<.35&&l>.55){var u=hsl2rgb(h,s,.5);return out(u[0],u[1],u[2],a);}
+      return c; }
+    if(bg&&l>.8){ if(a<.6) return out(255,255,255,Math.min(.38+a*2.4,.92)); return c; }   /* wit glas; witte vlakken (mailinhoud) blijven wit */
+    if(!bg&&l<.4) return c;                                  /* donkere tekst stond al op wit */
+    if(!bg&&l>=.99&&a>.9&&(prop==='color'||prop==='-webkit-text-fill-color')) return c;          /* wit op blauw blijft wit */
+    var nl=clamp(1-l,.1,.975); if(bg&&nl>.6) nl=clamp(nl+.02,.6,.985);
+    var ns=s; if(!bg&&nl<.4) ns=Math.min(s,.25);
+    var k=hsl2rgb(h,ns,nl); return out(k[0],k[1],k[2],a);}
+  var COLOR=/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g, CLIP=false;
+  function decl(body){ return body.replace(/(--[\w-]+|[a-z-]+)\s*:([^;{}]+)/gi,function(m,prop,val){
+      if(!COLOR.test(val)){COLOR.lastIndex=0;return m;} COLOR.lastIndex=0;
+      var p=prop.toLowerCase(); return prop+':'+val.replace(COLOR,function(c){return mapColor(c,p);});}); }
+  function conv(css){
+    css=css.replace(/color-scheme\s*:\s*dark/g,'color-scheme:light');
+    /* per regel; tekst met background-clip:text (grafische iconen) telt als tekstkleur */
+    return css.replace(/\{([^{}]*)\}/g,function(m,body){ CLIP=/background-clip\s*:\s*text/i.test(body); var r='{'+decl(body)+'}'; CLIP=false; return r; });}
+  function fix(s){ if(!s||s.getAttribute('data-pdb-light')) return; if(!/^pdb-/.test(s.id||'')||s.id==='pdb-themeswitch') return;
+    s.textContent=conv(s.textContent); s.setAttribute('data-pdb-light','1'); }
+  function all(){ var ss=document.querySelectorAll('style[id]'); for(var i=0;i<ss.length;i++) fix(ss[i]); }
+  /* vaste aanvullingen voor licht */
+  var EXTRA=['html.pdb-light body .sg-event, html.pdb-light body .sg-event .text, html.pdb-light body .sg-event md-icon{color:#fff!important}',
+    'html.pdb-light body .md-fab:not(.md-mini){background:linear-gradient(150deg,#6b8fd0 0%,#4a6fae 60%,#3d5a8f 100%)!important;border-color:rgba(255,255,255,.5)!important}',
+    'html.pdb-light body .md-fab:not(.md-mini) md-icon{color:#fff!important}'].join('\n');
+  function extra(){ if(document.getElementById('pdb-light-extra')) return; var e=document.createElement('style'); e.id='pdb-light-extra'; e.setAttribute('data-pdb-light','1'); e.textContent=EXTRA; document.head.appendChild(e); }
+  document.documentElement.classList.add('pdb-light');
+  function start(){ all(); extra();
+    var mo=new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.tagName==='STYLE')fix(n);});});});
+    mo.observe(document.head,{childList:true}); if(document.body) mo.observe(document.body,{childList:true}); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(start,0); }); else start();
 })();
