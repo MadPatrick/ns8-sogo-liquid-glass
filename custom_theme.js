@@ -1052,3 +1052,16 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   function go(){ if(document.getElementById('lg-lightpopups')) return; var s=document.createElement('style'); s.id='lg-lightpopups'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.head) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
+
+/* lg-lightunread: in Liquid Glass Light ongelezen mail zwart en vet (pdb-unread zet wit, dat is voor Dark) */
+(function(){
+  if(window.PDB_THEME!=='light') return;
+  var L='html.pdb-light body .view-list ';
+  var css=[
+    L+'.sg-message-list-item.unread .sg-md-subhead,'+L+'.sg-message-list-item.unread .sg-md-body,'+L+'.unread .sg-md-subhead,'+L+'.unread .sg-md-body{color:#0b1324!important;font-weight:700!important}',
+    L+'.sg-message-list-item.unread .sg-tile-date,'+L+'.unread .sg-tile-date{color:#2e4c78!important;font-weight:700!important}',
+    L+'.sg-message-list-item.unread,'+L+'md-list-item.unread{box-shadow:inset 3px 0 0 #4a6fae}'
+  ].join('\n');
+  function go(){ if(document.getElementById('lg-lightunread')) return; var s=document.createElement('style'); s.id='lg-lightunread'; s.textContent=css; (document.body||document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(go,0); }); else go();
+})();
