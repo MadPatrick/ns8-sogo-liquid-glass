@@ -789,3 +789,12 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   function add(){ if(document.getElementById('pdb-nghide')) return; var s=document.createElement('style'); s.id='pdb-nghide'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
+
+/* pdb-carddark: grijze kaart (bericht lezen, contact, agenda) donkerder en in de blauw-grijze themakleur */
+(function(){
+  var css=[
+    'html:root body .view-detail md-card{background:linear-gradient(155deg,rgba(200,215,240,.10) 0%,rgba(200,215,240,.03) 35%,rgba(200,215,240,0) 60%),rgba(50,57,72,.80)!important;border:1px solid rgba(235,240,250,.12)!important}'
+  ].join('\n');
+  function add(){ if(document.getElementById('pdb-carddark')) return; var s=document.createElement('style'); s.id='pdb-carddark'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
