@@ -875,7 +875,8 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     var sel=document.createElement('select');
     sel.id='pdb-themeswitch';
     sel.style.cssText='height:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(128,140,160,.45);background:rgba(128,140,160,.10);color:inherit;font:inherit;font-size:15px;cursor:pointer';
-    for (var i=0;i<OPTS.length;i++){ var o=document.createElement('option'); o.value=OPTS[i][0]; o.textContent=OPTS[i][1]; o.style.color='#111'; o.style.background='#fff'; sel.appendChild(o); }
+    if(window.PDB_THEME==='dark'){ sel.style.colorScheme='dark'; } else if(window.PDB_THEME==='light'){ sel.style.colorScheme='light'; }
+    for (var i=0;i<OPTS.length;i++){ var o=document.createElement('option'); o.value=OPTS[i][0]; o.textContent=OPTS[i][1]; var T=window.PDB_THEME; if(T==='dark'){ o.style.color='#eef1f5'; o.style.background='#2b2f38'; } else if(T==='light'){ o.style.color='#1c2433'; o.style.background='#f4f7fc'; } sel.appendChild(o); }
     sel.value=window.PDB_THEME_CHOICE||window.PDB_DEFAULT_THEME||'light';
     sel.addEventListener('change', function(){
       if (dirty() && !window.confirm('Niet-opgeslagen wijzigingen in de voorkeuren gaan verloren. Doorgaan?')) { sel.value=window.PDB_THEME_CHOICE||window.PDB_DEFAULT_THEME||'light'; return; }
