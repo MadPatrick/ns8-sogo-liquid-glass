@@ -29,6 +29,11 @@ The module ID (`sogo1`, `sogo2`, ...) is optional; without it the first SOGo mod
 on the node is used. The container inside the module must be called `sogo-app`
 (the default of the NS8 SOGo module).
 
+### Optional: default theme
+
+`./install.sh --default dark|light|original|auto` sets the theme for users who have
+not picked one themselves (default: `light`). See [Choosing a theme](#choosing-a-theme).
+
 ### Optional: your own logo
 
 ```bash
@@ -61,15 +66,21 @@ After installing, every user can pick a theme in SOGo under
 
 | Option | What you get |
 | --- | --- |
-| Liquid Glass Dark | the dark glass theme (default) |
-| Liquid Glass Light | the same design in light colours |
+| Liquid Glass Light | the glass theme in light colours (default) |
+| Liquid Glass Dark | the same design in dark colours |
 | Original Theme | the unmodified standard SOGo theme |
 | Automatic | Light or Dark, following the light/dark setting of the device |
 
 SOGo reloads once after a change. The choice is stored **per browser**
 (`localStorage` key `pdb-theme`), not per account, so phone and computer each keep
-their own choice. Without a choice the theme is Liquid Glass Dark. The login page
-uses the same choice.
+their own choice. Users who have not chosen get the server default, which is
+**Liquid Glass Light** unless you install with another one:
+
+```bash
+./install.sh --default dark      # or light, original, auto
+```
+
+The login page uses the same choice.
 
 ## What the installer changes
 
@@ -143,10 +154,11 @@ cd ns8-sogo-liquid-glass
 Daarna in de browser **Ctrl+F5**. Eigen logo: `./install.sh sogo1 --logo /pad/logo.svg`.
 Bijwerken: `git pull && ./install.sh`. Verwijderen: `./uninstall.sh sogo1`.
 
-**Thema kiezen:** in SOGo onder **Voorkeuren > Algemeen > Thema** kies je Liquid Glass Dark
-(standaard), Liquid Glass Light, Original Theme (het gewone SOGo-thema) of Automatisch
+**Thema kiezen:** in SOGo onder **Voorkeuren > Algemeen > Thema** kies je Liquid Glass Light
+(standaard), Liquid Glass Dark, Original Theme (het gewone SOGo-thema) of Automatisch
 (volgt licht/donker van je apparaat). De keuze wordt per browser bewaard
-(localStorage `pdb-theme`); zonder keuze krijg je Dark.
+(localStorage `pdb-theme`); zonder keuze krijg je de standaard van de server: Light,
+tenzij je installeert met bijvoorbeeld `./install.sh --default dark`.
 
 Het thema blijft werken na een update van de SOGo-module, omdat het installatiescript
 `ExecStart` niet overschrijft. Een kleine drop-in kopieert het thema na elke start in

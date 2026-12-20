@@ -2,10 +2,12 @@
 # SOGo "Liquid Glass" theme - installer for the NethServer 8 (NS8) SOGo module.
 #
 # Usage (as root on the NS8 node):
-#   ./install.sh [MODULE_ID] [--logo /path/to/logo.svg]
+#   ./install.sh [MODULE_ID] [--logo /path/to/logo.svg] [--default dark|light|original|auto]
 #   DRY_RUN=1 ./install.sh [MODULE_ID]      # only show what would happen
 #
 # MODULE_ID defaults to the first SOGo module found (sogo1, sogo2, ...).
+# --default sets the theme for users who have not chosen one in
+# Preferences > General > Theme (default: light).
 #
 # What it does (idempotent, safe to run again after "git pull"):
 #   1. backs up the files it touches to <state>/liquid-glass-backup-<date>/
@@ -20,10 +22,12 @@ set -euo pipefail
 DRY_RUN=${DRY_RUN:-0}
 MOD=""
 LOGO=""
+DEFAULT_THEME=light
 while [ $# -gt 0 ]; do
   case "$1" in
     --logo) LOGO=${2:?--logo needs a file}; shift 2 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    --default) DEFAULT_THEME=${2:?--default needs dark, light, original or auto}; shift 2 ;;
+    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
     *) MOD=$1; shift ;;
   esac
 done
@@ -48,6 +52,8 @@ WSR=/usr/lib/GNUstep/SOGo/WebServerResources
 BK=$STATE/liquid-glass-backup-$(date +%Y%m%d-%H%M%S)
 
 [ -f "$SRC" ] || { echo "custom_theme.js not found next to install.sh" >&2; exit 1; }
+case "$DEFAULT_THEME" in dark|light|original|auto) ;; *) echo "--default must be dark, light, original or auto" >&2; exit 1 ;; esac
+grep -q "^var PDB_DEFAULT_THEME=" "$SRC" || { echo "custom_theme.js has no PDB_DEFAULT_THEME line" >&2; exit 1; }
 if [ -n "$LOGO" ]; then
   [ -f "$LOGO" ] || { echo "logo file not found: $LOGO" >&2; exit 1; }
   case "$LOGO" in *.svg) ;; *) echo "logo must be an .svg file" >&2; exit 1 ;; esac
@@ -63,7 +69,15 @@ done
 echo "Backup: $BK"
 
 # 2. theme file
-run install -o "$MOD" -g "$MOD" -m 0644 "$SRC" "$STATE/custom_theme.js"
+echo "Default theme (users without their own choice): $DEFAULT_THEME"
+if [ "$DRY_RUN" = 1 ]; then
+  echo "[dry-run] install $SRC as $STATE/custom_theme.js with: var PDB_DEFAULT_THEME='$DEFAULT_THEME';"
+else
+  TMPJS=$(mktemp)
+  sed "s/^var PDB_DEFAULT_THEME=.*/var PDB_DEFAULT_THEME='$DEFAULT_THEME';/" "$SRC" > "$TMPJS"
+  install -o "$MOD" -g "$MOD" -m 0644 "$TMPJS" "$STATE/custom_theme.js"
+  rm -f "$TMPJS"
+fi
 [ -n "$LOGO" ] && run install -o "$MOD" -g "$MOD" -m 0644 "$LOGO" "$STATE/liquid-glass-logo.svg"
 
 # 3. systemd drop-in

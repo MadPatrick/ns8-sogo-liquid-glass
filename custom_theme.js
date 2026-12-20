@@ -1,10 +1,13 @@
 /* pdb-themeswitch (boot): kies het thema per browser.
- * SOGo "Liquid Glass" (dark) theme - https://github.com/MadPatrick/ns8-sogo-liquid-glass
+ * SOGo "Liquid Glass" theme - https://github.com/MadPatrick/ns8-sogo-liquid-glass
  * Zet window.PDB_THEME ('dark'|'light'|'original') en class pdb-dark/pdb-light/pdb-original op <html>. */
+var PDB_DEFAULT_THEME='light';
 (function(){
-  var v='dark';
-  try { v = window.localStorage.getItem('pdb-theme') || 'dark'; } catch(e) {}
-  if (['dark','light','original','auto'].indexOf(v) < 0) v = 'dark';
+  var D=(['dark','light','original','auto'].indexOf(PDB_DEFAULT_THEME) < 0) ? 'light' : PDB_DEFAULT_THEME;
+  window.PDB_DEFAULT_THEME = D;
+  var v=D;
+  try { v = window.localStorage.getItem('pdb-theme') || D; } catch(e) {}
+  if (['dark','light','original','auto'].indexOf(v) < 0) v = D;
   window.PDB_THEME_CHOICE = v;
   if (v === 'auto') {
     v = 'dark';
@@ -873,9 +876,9 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     sel.id='pdb-themeswitch';
     sel.style.cssText='height:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(128,140,160,.45);background:rgba(128,140,160,.10);color:inherit;font:inherit;font-size:15px;cursor:pointer';
     for (var i=0;i<OPTS.length;i++){ var o=document.createElement('option'); o.value=OPTS[i][0]; o.textContent=OPTS[i][1]; o.style.color='#111'; o.style.background='#fff'; sel.appendChild(o); }
-    sel.value=window.PDB_THEME_CHOICE||'dark';
+    sel.value=window.PDB_THEME_CHOICE||window.PDB_DEFAULT_THEME||'light';
     sel.addEventListener('change', function(){
-      if (dirty() && !window.confirm('Niet-opgeslagen wijzigingen in de voorkeuren gaan verloren. Doorgaan?')) { sel.value=window.PDB_THEME_CHOICE||'dark'; return; }
+      if (dirty() && !window.confirm('Niet-opgeslagen wijzigingen in de voorkeuren gaan verloren. Doorgaan?')) { sel.value=window.PDB_THEME_CHOICE||window.PDB_DEFAULT_THEME||'light'; return; }
       try { window.localStorage.setItem('pdb-theme', sel.value); } catch(e) { window.alert('De themakeuze kon niet worden opgeslagen in deze browser.'); return; }
       location.reload();
     });
