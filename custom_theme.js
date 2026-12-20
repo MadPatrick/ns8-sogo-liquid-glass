@@ -856,34 +856,128 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
-/* pdb-themeswitch (keuzelijst): Voorkeuren > Algemeen > 'Thema'. Werkt in alle modi, ook 'original'. */
+/* pdb-themeswitch (keuzelijst): Voorkeuren > Algemeen > 'Thema'. Werkt in alle modi, ook 'original'.
+   Eigen listbox in de stijl van de getheemde md-select-menu (geen native select, dus ook de hover in themakleur).
+   De stijl staat in <style id="xpdb-themepicker">: bewust niet 'pdb-' zodat de Light-omzetter hem niet omzet. */
 (function(){
   if (!/\/Preferences/.test(location.pathname)) return;
   var OPTS = [['dark','Liquid Glass Dark'],['light','Liquid Glass Light'],['original','Original Theme'],['auto','Automatisch (volgt apparaat)']];
+  var CSS = [
+    '#pdb-themeswitch-row{position:relative;margin:8px 0 18px;max-width:420px;display:flex;flex-direction:column;gap:6px}',
+    '#pdb-themeswitch-row .pdb-tp-label{font-size:12px;opacity:.75}',
+    '#pdb-themeswitch{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:40px;padding:0 8px 0 12px;box-sizing:border-box;border-radius:12px;font:inherit;font-size:15px;text-align:left;cursor:pointer;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}',
+    '#pdb-themeswitch .pdb-tp-arrow,#pdb-tp-list .pdb-tp-check{font-family:"Material Icons";font-weight:normal;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased}',
+    '#pdb-tp-list{position:absolute;left:0;right:0;top:100%;margin:6px 0 0;padding:6px;list-style:none;border-radius:16px;z-index:1000;box-sizing:border-box;outline:none}',
+    '#pdb-tp-list[hidden]{display:none}',
+    '#pdb-tp-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:0 10px 0 12px;border-radius:9px;cursor:pointer;font-size:15px;user-select:none}',
+    '#pdb-tp-list li .pdb-tp-check{font-size:18px;visibility:hidden}',
+    '#pdb-tp-list li[aria-selected="true"] .pdb-tp-check{visibility:visible}',
+    /* Dark */
+    'html.pdb-dark #pdb-themeswitch{color:#eef1f5;border:1px solid rgba(235,240,250,.16);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(22,26,34,.38)}',
+    'html.pdb-dark #pdb-themeswitch:hover{border-color:rgba(235,240,250,.30)}',
+    'html.pdb-dark #pdb-themeswitch:focus-visible,html.pdb-dark #pdb-themeswitch[aria-expanded="true"]{border-color:rgba(120,160,230,.7);box-shadow:0 0 0 3px rgba(100,140,220,.18)}',
+    'html.pdb-dark #pdb-themeswitch .pdb-tp-arrow{color:rgba(235,240,250,.7)}',
+    'html.pdb-dark #pdb-tp-list{color:#eef1f5;background:rgba(44,48,58,.97);border:1px solid rgba(210,218,230,.16);box-shadow:0 18px 40px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%)}',
+    'html.pdb-dark #pdb-tp-list li.pdb-tp-active{background:rgba(255,255,255,.075)}',
+    'html.pdb-dark #pdb-tp-list li[aria-selected="true"]{background:rgba(110,140,190,.30)}',
+    'html.pdb-dark #pdb-tp-list li[aria-selected="true"].pdb-tp-active{background:rgba(110,140,190,.40)}',
+    'html.pdb-dark #pdb-tp-list li .pdb-tp-check{color:#8db8ff}',
+    /* Light */
+    'html.pdb-light #pdb-themeswitch{color:#0b1324;border:1px solid rgba(15,23,42,.14);background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55))}',
+    'html.pdb-light #pdb-themeswitch:hover{border-color:rgba(15,23,42,.28)}',
+    'html.pdb-light #pdb-themeswitch:focus-visible,html.pdb-light #pdb-themeswitch[aria-expanded="true"]{border-color:rgba(46,76,120,.6);box-shadow:0 0 0 3px rgba(46,76,120,.15)}',
+    'html.pdb-light #pdb-themeswitch .pdb-tp-arrow{color:rgba(11,19,36,.55)}',
+    'html.pdb-light #pdb-tp-list{color:rgb(19,23,32);background:rgba(246,248,252,.97);border:1px solid rgba(26,33,44,.16);box-shadow:0 18px 40px rgba(30,58,120,.18);-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%)}',
+    'html.pdb-light #pdb-tp-list li.pdb-tp-active{background:rgba(74,111,174,.13)}',
+    'html.pdb-light #pdb-tp-list li[aria-selected="true"]{color:#3d5a8f;font-weight:600}',
+    'html.pdb-light #pdb-tp-list li .pdb-tp-check{color:#3d5a8f}',
+    /* Original (standaard SOGo): neutraal Material */
+    'html.pdb-original #pdb-themeswitch{color:rgba(0,0,0,.87);border:1px solid rgba(0,0,0,.24);background:#fff}',
+    'html.pdb-original #pdb-themeswitch:focus-visible,html.pdb-original #pdb-themeswitch[aria-expanded="true"]{border-color:rgba(0,0,0,.54)}',
+    'html.pdb-original #pdb-themeswitch .pdb-tp-arrow{color:rgba(0,0,0,.54)}',
+    'html.pdb-original #pdb-tp-list{color:rgba(0,0,0,.87);background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 8px 24px rgba(0,0,0,.2)}',
+    'html.pdb-original #pdb-tp-list li.pdb-tp-active{background:#eeeeee}',
+    'html.pdb-original #pdb-tp-list li[aria-selected="true"]{background:#e0e0e0}'
+  ].join('\n');
+
+  function current(){ return window.PDB_THEME_CHOICE || window.PDB_DEFAULT_THEME || 'light'; }
+  function labelOf(v){ for (var i=0;i<OPTS.length;i++) if (OPTS[i][0]===v) return OPTS[i][1]; return v; }
   function dirty(){
     try { var f=document.querySelector('form[name=preferencesForm]'); var c=f && window.angular && angular.element(f).controller('form'); return !!(c && c.$dirty); } catch(e) { return false; }
+  }
+  function choose(v){
+    if (v === current()) return true;
+    if (dirty() && !window.confirm('Niet-opgeslagen wijzigingen in de voorkeuren gaan verloren. Doorgaan?')) return false;
+    try { window.localStorage.setItem('pdb-theme', v); } catch(e) { window.alert('De themakeuze kon niet worden opgeslagen in deze browser.'); return false; }
+    location.reload();
+    return true;
+  }
+  function addCss(){
+    if (document.getElementById('xpdb-themepicker')) return;
+    var s=document.createElement('style'); s.id='xpdb-themepicker'; s.textContent=CSS;
+    (document.head||document.documentElement).appendChild(s);
   }
   function build(){
     var host=document.querySelector('#generalOptionsView-content > div');
     if (!host || document.getElementById('pdb-themeswitch-row')) return;
-    var row=document.createElement('div');
-    row.id='pdb-themeswitch-row';
-    row.style.cssText='margin:8px 0 18px;display:flex;flex-direction:column;gap:6px;max-width:420px';
-    var lab=document.createElement('label');
-    lab.htmlFor='pdb-themeswitch'; lab.textContent='Thema';
-    lab.style.cssText='font-size:12px;opacity:.75';
-    var sel=document.createElement('select');
-    sel.id='pdb-themeswitch';
-    sel.style.cssText='height:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(128,140,160,.45);background:rgba(128,140,160,.10);color:inherit;font:inherit;font-size:15px;cursor:pointer';
-    if(window.PDB_THEME==='dark'){ sel.style.colorScheme='dark'; } else if(window.PDB_THEME==='light'){ sel.style.colorScheme='light'; }
-    for (var i=0;i<OPTS.length;i++){ var o=document.createElement('option'); o.value=OPTS[i][0]; o.textContent=OPTS[i][1]; var T=window.PDB_THEME; if(T==='dark'){ o.style.color='#eef1f5'; o.style.background='#2b2f38'; } else if(T==='light'){ o.style.color='#1c2433'; o.style.background='#f4f7fc'; } sel.appendChild(o); }
-    sel.value=window.PDB_THEME_CHOICE||window.PDB_DEFAULT_THEME||'light';
-    sel.addEventListener('change', function(){
-      if (dirty() && !window.confirm('Niet-opgeslagen wijzigingen in de voorkeuren gaan verloren. Doorgaan?')) { sel.value=window.PDB_THEME_CHOICE||window.PDB_DEFAULT_THEME||'light'; return; }
-      try { window.localStorage.setItem('pdb-theme', sel.value); } catch(e) { window.alert('De themakeuze kon niet worden opgeslagen in deze browser.'); return; }
-      location.reload();
+    addCss();
+    var row=document.createElement('div'); row.id='pdb-themeswitch-row';
+    var lab=document.createElement('span'); lab.className='pdb-tp-label'; lab.id='pdb-tp-label'; lab.textContent='Thema';
+    var btn=document.createElement('button'); btn.type='button'; btn.id='pdb-themeswitch';
+    btn.setAttribute('aria-haspopup','listbox'); btn.setAttribute('aria-expanded','false');
+    btn.setAttribute('aria-labelledby','pdb-tp-label pdb-themeswitch');
+    var val=document.createElement('span'); val.className='pdb-tp-val'; val.textContent=labelOf(current());
+    var arr=document.createElement('span'); arr.className='pdb-tp-arrow'; arr.setAttribute('aria-hidden','true'); arr.textContent='arrow_drop_down';
+    btn.appendChild(val); btn.appendChild(arr);
+    var list=document.createElement('ul'); list.id='pdb-tp-list'; list.setAttribute('role','listbox');
+    list.setAttribute('aria-labelledby','pdb-tp-label'); list.tabIndex=-1; list.hidden=true;
+    var items=[];
+    for (var i=0;i<OPTS.length;i++){
+      var li=document.createElement('li'); li.setAttribute('role','option'); li.id='pdb-tp-opt-'+OPTS[i][0];
+      li.setAttribute('data-value',OPTS[i][0]); li.setAttribute('aria-selected', OPTS[i][0]===current() ? 'true' : 'false');
+      var t=document.createElement('span'); t.textContent=OPTS[i][1];
+      var ck=document.createElement('span'); ck.className='pdb-tp-check'; ck.setAttribute('aria-hidden','true'); ck.textContent='check';
+      li.appendChild(t); li.appendChild(ck); list.appendChild(li); items.push(li);
+    }
+    var active=0;
+    function setActive(n){
+      active=(n+items.length)%items.length;
+      for (var j=0;j<items.length;j++) items[j].classList.toggle('pdb-tp-active', j===active);
+      list.setAttribute('aria-activedescendant', items[active].id);
+    }
+    function open(){
+      if (!list.hidden) return;
+      list.hidden=false; btn.setAttribute('aria-expanded','true');
+      var cur=0; for (var j=0;j<items.length;j++) if (items[j].getAttribute('data-value')===current()) cur=j;
+      setActive(cur); list.focus();
+      document.addEventListener('mousedown', outside, true);
+    }
+    function close(refocus){
+      if (list.hidden) return;
+      list.hidden=true; btn.setAttribute('aria-expanded','false');
+      document.removeEventListener('mousedown', outside, true);
+      if (refocus) btn.focus();
+    }
+    function outside(e){ if (!row.contains(e.target)) close(false); }
+    function pick(n){ var v=items[n].getAttribute('data-value'); if (choose(v)) close(true); }
+    btn.addEventListener('click', function(e){ e.preventDefault(); if (list.hidden) open(); else close(true); });
+    btn.addEventListener('keydown', function(e){
+      if (e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); }
     });
-    row.appendChild(lab); row.appendChild(sel);
+    list.addEventListener('keydown', function(e){
+      switch(e.key){
+        case 'ArrowDown': e.preventDefault(); setActive(active+1); break;
+        case 'ArrowUp': e.preventDefault(); setActive(active-1); break;
+        case 'Home': e.preventDefault(); setActive(0); break;
+        case 'End': e.preventDefault(); setActive(items.length-1); break;
+        case 'Enter': case ' ': e.preventDefault(); pick(active); break;
+        case 'Escape': e.preventDefault(); e.stopPropagation(); close(true); break;
+        case 'Tab': close(false); break;
+      }
+    });
+    list.addEventListener('mousemove', function(e){ var li=e.target.closest && e.target.closest('li[role=option]'); if (li) setActive(items.indexOf(li)); });
+    list.addEventListener('click', function(e){ var li=e.target.closest && e.target.closest('li[role=option]'); if (li) pick(items.indexOf(li)); });
+    row.appendChild(lab); row.appendChild(btn); row.appendChild(list);
     host.insertBefore(row, host.firstChild);
   }
   function start(){
@@ -895,7 +989,6 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
-
 /* pdb-light: Liquid Glass Light. Zet bij PDB_THEME==='light' de kleuren van alle pdb-styleblokken om
    naar een lichte variant (lichtheid omkeren, accenten behouden, wit glas, zachtere schaduwen). */
 (function(){
