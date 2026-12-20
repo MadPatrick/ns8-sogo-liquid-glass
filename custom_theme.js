@@ -1065,3 +1065,67 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   function go(){ if(document.getElementById('lg-lightunread')) return; var s=document.createElement('style'); s.id='lg-lightunread'; s.textContent=css; (document.body||document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(go,0); }); else go();
 })();
+
+/* lg-pdfpreview: 'Bekijk bijlage' bij een PDF toont een voorbeeld in een glazen venster in plaats van te downloaden.
+   Veel mailprogramma's sturen PDF's als application/octet-stream, waardoor de browser ze opslaat.
+   We halen het bestand zelf op en geven het als application/pdf aan de PDF-viewer van de browser.
+   Id zonder 'pdb-', zodat de Light-omzetter de stijl niet aanpast. */
+(function(){
+  var CSS=[
+    '#lg-pdfp{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(10,14,22,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
+    '#lg-pdfp .lg-pdfp-box{display:flex;flex-direction:column;width:min(1100px,94vw);height:92vh;border-radius:18px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.45)}',
+    '#lg-pdfp .lg-pdfp-bar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;font-size:15px;font-weight:600}',
+    '#lg-pdfp .lg-pdfp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '#lg-pdfp .lg-pdfp-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:1px solid transparent;cursor:pointer;text-decoration:none;background:transparent;color:inherit;font-family:"Material Icons";font-size:21px;font-weight:normal;-webkit-font-feature-settings:"liga";font-feature-settings:"liga"}',
+    '#lg-pdfp iframe{flex:1;width:100%;border:0;background:#525659}',
+    '#lg-pdfp .lg-pdfp-msg{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;opacity:.8}',
+    'html.pdb-dark #lg-pdfp .lg-pdfp-box{background:rgba(44,48,58,.97);border:1px solid rgba(210,218,230,.16);color:#eef1f5}',
+    'html.pdb-dark #lg-pdfp .lg-pdfp-btn{background:rgba(255,255,255,.06);border-color:rgba(235,240,250,.14)}',
+    'html.pdb-dark #lg-pdfp .lg-pdfp-btn:hover{background:rgba(255,255,255,.14)}',
+    'html.pdb-light #lg-pdfp .lg-pdfp-box{background:rgba(246,248,252,.97);border:1px solid rgba(26,33,44,.16);color:#131720}',
+    'html.pdb-light #lg-pdfp .lg-pdfp-btn{background:rgba(255,255,255,.7);border-color:rgba(15,23,42,.14)}',
+    'html.pdb-light #lg-pdfp .lg-pdfp-btn:hover{background:rgba(74,111,174,.13)}',
+    'html.pdb-original #lg-pdfp .lg-pdfp-box,html:not(.pdb-dark):not(.pdb-light) #lg-pdfp .lg-pdfp-box{background:#fff;color:rgba(0,0,0,.87)}',
+    'html.pdb-original #lg-pdfp .lg-pdfp-btn:hover{background:#eee}',
+    '@media (max-width:600px){#lg-pdfp .lg-pdfp-box{width:100vw;height:100vh;border-radius:0}}'
+  ].join('\n');
+  var cur=null;
+  function addCss(){ if(document.getElementById('lg-pdfpreview')) return; var s=document.createElement('style'); s.id='lg-pdfpreview'; s.textContent=CSS; (document.head||document.documentElement).appendChild(s); }
+  function close(){ if(!cur) return; document.removeEventListener('keydown', onKey, true); if(cur.url) URL.revokeObjectURL(cur.url); cur.el.remove(); cur=null; }
+  function onKey(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } }
+  function btn(icon, title){ var b=document.createElement('a'); b.className='lg-pdfp-btn'; b.textContent=icon; b.title=title; b.setAttribute('aria-label',title); b.setAttribute('role','button'); b.tabIndex=0; return b; }
+  function open(href, name){
+    addCss(); close();
+    var wrap=document.createElement('div'); wrap.id='lg-pdfp'; wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true'); wrap.setAttribute('aria-label',name);
+    var box=document.createElement('div'); box.className='lg-pdfp-box';
+    var bar=document.createElement('div'); bar.className='lg-pdfp-bar';
+    var nm=document.createElement('span'); nm.className='lg-pdfp-name'; nm.textContent=name;
+    var bNew=btn('open_in_new','Openen in nieuw tabblad'); bNew.target='_blank'; bNew.rel='noopener';
+    var bDl=btn('file_download','Opslaan'); bDl.href=href.replace(/\/([^\/]+)$/,'/asAttachment/$1');
+    var bX=btn('close','Sluiten'); bX.addEventListener('click',function(e){ e.preventDefault(); close(); });
+    bar.appendChild(nm); bar.appendChild(bNew); bar.appendChild(bDl); bar.appendChild(bX);
+    var msg=document.createElement('div'); msg.className='lg-pdfp-msg'; msg.textContent='Voorbeeld laden…';
+    box.appendChild(bar); box.appendChild(msg); wrap.appendChild(box);
+    wrap.addEventListener('mousedown',function(e){ if(e.target===wrap) close(); });
+    document.body.appendChild(wrap);
+    cur={el:wrap,url:null};
+    document.addEventListener('keydown', onKey, true);
+    var mine=cur;
+    fetch(href,{credentials:'same-origin'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function(buf){
+      if(cur!==mine) return;
+      var url=URL.createObjectURL(new Blob([buf],{type:'application/pdf'})); cur.url=url;
+      bNew.href=url;
+      var f=document.createElement('iframe'); f.title=name; f.src=url;
+      box.replaceChild(f,msg); bX.focus();
+    }).catch(function(){ if(cur===mine) msg.textContent='Het voorbeeld kon niet worden geladen. Gebruik Opslaan.'; });
+  }
+  document.addEventListener('click', function(e){
+    if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+    var a=e.target.closest&&e.target.closest('a[href]'); if(!a||a.closest('#lg-pdfp')) return;
+    var h=a.getAttribute('href')||'';
+    if(!/\/Mail\/.+\.pdf$/i.test(h) || /\/asAttachment\//.test(h)) return;
+    e.preventDefault(); e.stopPropagation();
+    var name=decodeURIComponent(h.split('/').pop());
+    open(a.href, name);
+  }, true);
+})();
