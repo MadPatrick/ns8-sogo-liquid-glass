@@ -1173,6 +1173,10 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     'html.pdb-light body #loginContent .sg-logo img{filter:saturate(1.25) brightness(.78) contrast(1.12) drop-shadow(0 0 1px rgba(20,40,90,.55))}',
     /* Light: page background a shade darker on the login page; the gradient stays (overlay below all content) */
     "html.pdb-light body:has(#loginContent)::after{content:'';position:fixed;inset:0;background:rgba(10,20,40,.075);pointer-events:none;z-index:-1}",
+    /* SOGo version under the wordmark (text taken from SOGo's own About box) */
+    L+' .sg-logo > *{order:0}', L+' .sg-logo::after{order:1}',
+    L+' .lg-version{order:2;margin:-8px 0 8px;font-size:11px;line-height:14px;letter-spacing:.06em;color:rgba(235,240,250,.55);text-align:center}',
+    'html.pdb-light body #loginContent .lg-version{color:rgba(30,48,86,.55)}',
     /* phones: compact card that only takes the height of its content, centred on the page */
     '@media (max-width:599px){'+
       'html body [ui-view=login] > md-content{justify-content:center!important;padding:12px 0!important;box-sizing:border-box}'+
@@ -1180,12 +1184,18 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
       L+' .sg-logo{margin:14px auto 0!important}'+
       L+' .sg-logo > div.md-padding{padding:4px 16px 0!important}'+
       L+' .sg-logo img{max-height:13vh!important;margin:0 auto!important}'+
-      L+' .sg-logo::after{margin:-2px auto 6px!important}'+
+      L+' .sg-logo::after{margin:-2px auto 4px!important}'+
+      L+' .lg-version{margin:-4px 0 4px!important}'+
       L+' .sg-login, '+L+' .sg-login.md-bg{flex:0 0 auto!important;flex-grow:0!important;padding-bottom:14px!important;border-left:0!important}'+
       L+' .sg-login-content{margin:0 auto!important}'+
     '}'
   ].join('\n');
-  function add(){ if(document.getElementById('lg-loginpolish')) return; var s=document.createElement('style'); s.id='lg-loginpolish'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
+  function version(){
+    var logo=document.querySelector('#loginContent .sg-logo'); if(!logo||logo.querySelector('.lg-version')) return;
+    var t=document.getElementById('aboutBox.html'); var m=t && /Version\s+([0-9][0-9.]*)/.exec(t.textContent||t.innerHTML||'');
+    if(!m) return; var v=document.createElement('div'); v.className='lg-version'; v.textContent='v'+m[1]; logo.appendChild(v);
+  }
+  function add(){ version(); if(document.getElementById('lg-loginpolish')) return; var s=document.createElement('style'); s.id='lg-loginpolish'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
