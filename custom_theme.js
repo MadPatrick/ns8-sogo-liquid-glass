@@ -1172,7 +1172,18 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     /* Light: logo (light-blue letters, e.g. the @) gets more contrast */
     'html.pdb-light body #loginContent .sg-logo img{filter:saturate(1.25) brightness(.78) contrast(1.12) drop-shadow(0 0 1px rgba(20,40,90,.55))}',
     /* Light: page background a shade darker on the login page; the gradient stays (overlay below all content) */
-    "html.pdb-light body:has(#loginContent)::after{content:'';position:fixed;inset:0;background:rgba(10,20,40,.075);pointer-events:none;z-index:-1}"
+    "html.pdb-light body:has(#loginContent)::after{content:'';position:fixed;inset:0;background:rgba(10,20,40,.075);pointer-events:none;z-index:-1}",
+    /* phones: compact card that only takes the height of its content, centred on the page */
+    '@media (max-width:599px){'+
+      'html body [ui-view=login] > md-content{justify-content:center!important;padding:12px 0!important;box-sizing:border-box}'+
+      L+'{flex:0 0 auto!important;margin:0 12px!important;min-height:0!important}'+
+      L+' .sg-logo{margin:14px auto 0!important}'+
+      L+' .sg-logo > div.md-padding{padding:4px 16px 0!important}'+
+      L+' .sg-logo img{max-height:13vh!important;margin:0 auto!important}'+
+      L+' .sg-logo::after{margin:-2px auto 6px!important}'+
+      L+' .sg-login, '+L+' .sg-login.md-bg{flex:0 0 auto!important;flex-grow:0!important;padding-bottom:14px!important;border-left:0!important}'+
+      L+' .sg-login-content{margin:0 auto!important}'+
+    '}'
   ].join('\n');
   function add(){ if(document.getElementById('lg-loginpolish')) return; var s=document.createElement('style'); s.id='lg-loginpolish'; s.textContent=css; (document.head||document.documentElement).appendChild(s); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', add); else add();
