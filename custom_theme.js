@@ -1208,3 +1208,37 @@ html body [ui-view=calendars] .calendarView.monthView md-grid-tile.dayOfAnotherM
 html body [ui-view=calendars] .calendarView.monthView md-grid-tile.dayOfAnotherMonth .sg-calendar-tile-header,html body [ui-view=calendars] .calendarView.monthView md-grid-tile.dayOfAnotherMonth .sg-calendar-tile-header > span:not(.md-accent){color:#7d8696 !important}
 `;function add(){if(window.PDB_THEME==='original')return;if(document.getElementById('pdb-monthdays'))return;var s=document.createElement('style');s.id='pdb-monthdays';s.textContent=css;(document.body||document.documentElement).appendChild(s);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',add);}else{add();}})();
+
+/* lg-loginicons: align the login field icons (user, key, language) with their field boxes.
+   Measured in the browser at load and on resize: same x for all icons, each icon vertically
+   centred on its input / select box (not on the floating label). Inline styles only. */
+(function(){
+  if(window.PDB_THEME==='original') return;
+  function px(n){ return Math.round(n*10)/10+'px'; }
+  function align(){
+    var form=document.querySelector('#loginContent form[name=loginForm]'); if(!form) return;
+    var x=null;
+    var rows=form.querySelectorAll('md-input-container.md-icon-left');
+    for(var i=0;i<rows.length;i++){
+      var c=rows[i], ic=c.querySelector(':scope > md-icon:not(#password-visibility-icon)'), inp=c.querySelector('.md-input');
+      if(!ic||!inp||!inp.offsetHeight) continue;
+      ic.style.setProperty('margin-top','0','important');
+      ic.style.setProperty('top', px(inp.offsetTop + (inp.offsetHeight-ic.offsetHeight)/2), 'important');
+      if(x===null) x=ic.getBoundingClientRect().left;
+    }
+    var gl=form.querySelectorAll('div[layout=row] > md-icon');
+    for(var j=0;j<gl.length;j++){
+      var g=gl[j], row=g.parentNode, box=row.querySelector('.md-select-value, .md-input'); if(!box||!box.offsetHeight) continue;
+      g.style.setProperty('align-self','flex-start','important');
+      g.style.setProperty('margin-bottom','0','important');
+      g.style.setProperty('margin-top','0','important');
+      if(x!==null){ g.style.setProperty('margin-left','0','important'); g.style.setProperty('margin-left', px(x - g.getBoundingClientRect().left), 'important'); }
+      var rb=box.getBoundingClientRect(), gb=g.getBoundingClientRect();
+      g.style.setProperty('margin-top', px(rb.top - gb.top + (rb.height-gb.height)/2), 'important');
+    }
+  }
+  function soon(){ setTimeout(align,0); setTimeout(align,300); setTimeout(align,1200); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', soon); else soon();
+  window.addEventListener('load', soon);
+  window.addEventListener('resize', function(){ clearTimeout(window.__lgLiT); window.__lgLiT=setTimeout(align,120); });
+})();
