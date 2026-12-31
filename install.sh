@@ -66,6 +66,9 @@ run mkdir -p "$BK"
 for f in "$STATE/custom_theme.js" "$TPL" "$DROPIN" "$STATE/liquid-glass-logo.svg"; do
   [ -e "$f" ] && run cp -a "$f" "$BK/"
 done
+# NS8 runs "chown -R" as the module user on ~/.config during a module update, which
+# fails on anything owned by root. Also repairs backups made by older versions.
+run find "$STATE" -maxdepth 1 -type d -name 'liquid-glass-backup-*' -exec chown -hR "$MOD:$MOD" {} +
 echo "Backup: $BK"
 
 # 2. theme file

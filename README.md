@@ -106,6 +106,18 @@ and the state directory (with `custom_theme.js` and `sogo.conf.local`) is kept a
 The leading `-` in `ExecStartPost=-...` means SOGo still starts if the copy ever
 fails; you would only see the standard theme.
 
+### Module update fails with "Operation not permitted"
+
+Older versions of the installer left the backup directories owned by root, and the
+NS8 module update then stops with
+`chown: changing ownership of './state/liquid-glass-backup-...': Operation not permitted`.
+Run `git pull && ./install.sh` once (it repairs the existing backups too), or only fix
+the ownership as root, and start the module update again:
+
+```bash
+chown -hR sogo1:sogo1 /home/sogo1/.config/state/liquid-glass-backup-*   # use your module id
+```
+
 ### Already themed by hand?
 
 If you earlier added your own `custom_theme.js`, an `override.conf` with a
@@ -164,3 +176,7 @@ Het thema blijft werken na een update van de SOGo-module, omdat het installaties
 `ExecStart` niet overschrijft. Een kleine drop-in kopieert het thema na elke start in
 de container. Heb je SOGo al eerder met de hand een eigen thema gegeven (volume of
 override.conf), ruim dat dan eerst op.
+
+**Mislukt de module-update met "Operation not permitted"** op `liquid-glass-backup-...`?
+Dan zijn de back-ups van een oudere versie van het installatiescript nog van root. Voer
+eenmalig `git pull && ./install.sh` uit en start de update opnieuw.

@@ -29,6 +29,13 @@ else
   rm -f "$STATE/custom_theme.js"
 fi
 
+# Leave nothing owned by root behind: it makes the next NS8 module update fail
+# (backups made by older versions of install.sh were owned by root).
+find "$STATE" -maxdepth 1 -type d -name 'liquid-glass-backup-*' -exec chown -hR "$MOD:$MOD" {} +
+for f in "$STATE/custom_theme.js" "$TPL" "$DROPIN" "$STATE/liquid-glass-logo.svg"; do
+  if [ -e "$f" ]; then chown -h "$MOD:$MOD" "$f"; fi
+done
+
 runagent -m "$MOD" systemctl --user daemon-reload
 runagent -m "$MOD" systemctl --user restart sogo
 echo "Liquid Glass theme removed from $MOD. Reload SOGo in your browser (Ctrl+F5)."
